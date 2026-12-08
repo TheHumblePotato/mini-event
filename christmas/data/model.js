@@ -1,7 +1,7 @@
 export const options = {
   species: ['Fir', 'Spruce', 'Blue cedar', 'Scots pine', 'Cypress', 'Western hemlock', 'Atlas cedar', 'Giant sequoia', 'Paper birch', 'Monkey puzzle', 'European larch', 'Stone pine'], setting: ['Courtyard', 'Woodland', 'Alpine dusk', 'Frozen lake', 'Northern lights', 'Harbor lights', 'Solstice mill', 'Snowbound railway', 'Glasshouse garden', 'Skating pond', 'Clocktower market', 'Tidepool cove', 'Glacier grotto', 'Summit observatory', 'Heron marsh', 'Bookbindery lane'],
-  weather: ['Snowfall', 'Clear', 'Flurries', 'Snowstorm', 'Diamond dust', 'Lake mist', 'Sleet', 'Feather snow', 'Spindrift', 'Ice halo', 'Graupel', 'Light pillars', 'Hoarfrost'], star: ['None', 'Brass', 'Silver', 'Rose gold', 'Glass spire', 'Paper angel', 'Ribbon bow', 'Holly spray', 'Stained glass rosette', 'Straw wheel'],
-  visibility: ['Public', 'Private'], kind: ['Bell', 'Gift', 'Ribbon', 'Snowflake', 'Lantern', 'Mitten', 'Bauble', 'Heart', 'Crescent', 'Skate', 'Cardinal', 'Pinecone', 'Candle', 'Snowman', 'Apple', 'Candy cane', 'Gingerbread', 'Stocking', 'Jewel', 'Paper star', 'Mushroom', 'Teapot', 'Cabin', 'Fox', 'Wreath', 'Sled', 'Dove', 'Drum', 'Pocket watch', 'Painted pear', 'Tiny violin', 'Snow globe', 'Acorn', 'Wool scarf', 'Toy sailboat', 'Wrapped sweet', 'Brass key', 'Winter boot', 'Book', 'Arctic hare', 'Rocking horse', 'Snowy owl', 'Cocoa mug', 'Music box', 'Koi kite', 'Hourglass', 'Accordion', 'Clove pomander', 'Thread spool', 'Tram car', 'Fountain pen nib', 'Christmas pudding', 'Nutcracker', 'Christmas robin'],
+  weather: ['Snowfall', 'Clear', 'Flurries', 'Snowstorm', 'Diamond dust', 'Lake mist', 'Sleet', 'Feather snow', 'Ice halo', 'Graupel', 'Light pillars'], star: ['None', 'Brass', 'Silver', 'Rose gold', 'Glass spire', 'Paper angel', 'Ribbon bow', 'Holly spray', 'Stained glass rosette', 'Straw wheel', 'Bethlehem star', 'Blown glass finial', 'Lace angel'],
+  visibility: ['Public', 'Private'], kind: ['Bell','Bauble','Snowflake','Gift','Ribbon','Mitten','Stocking','Candle','Gingerbread','Wreath','Cocoa mug','Snow globe'],
   paper: ['Parchment', 'Botanical', 'Polar blue', 'Cranberry border', 'Linen weave', 'Music manuscript', 'Marbled jade', 'Airmail', 'Field notebook', 'Tide chart'],
   color: ['Cranberry', 'Gold', 'Ice blue', 'Plum', 'Copper', 'Mint', 'Sapphire', 'Evergreen', 'Ivory', 'Mulberry', 'Tangerine', 'Rose quartz', 'Pewter', 'Peacock', 'Lampblack', 'Lichen', 'Ultramarine', 'Lilac chalk']
 };
@@ -15,7 +15,7 @@ export function schoolName(email) {
   return student ? title(student[1]) + ' ' + title(student[2]) + '.' : null;
 }
 export function settings(input, keys) {
-  for (const key of keys) if (!options[key].includes(input[key])) throw Error('Choose a valid ' + key + '.');
+  for (const key of keys) if (!options[key].includes(input[key]) && !(key==='kind' && legacyKinds.includes(input[key]))) throw Error('Choose a valid ' + key + '.');
   return Object.fromEntries(keys.map(key => [key,input[key]]));
 }
 export function treeSettings(input) {
@@ -50,3 +50,6 @@ export function treePage(total,requested=1){
 }
 
 
+
+// Existing signed ornaments remain readable after the workshop collection is curated.
+export const legacyKinds = ['Bell', 'Gift', 'Ribbon', 'Snowflake', 'Lantern', 'Mitten', 'Bauble', 'Heart', 'Crescent', 'Skate', 'Cardinal', 'Pinecone', 'Candle', 'Snowman', 'Apple', 'Candy cane', 'Gingerbread', 'Stocking', 'Jewel', 'Paper star', 'Mushroom', 'Teapot', 'Cabin', 'Fox', 'Wreath', 'Sled', 'Dove', 'Drum', 'Pocket watch', 'Painted pear', 'Tiny violin', 'Snow globe', 'Acorn', 'Wool scarf', 'Toy sailboat', 'Wrapped sweet', 'Brass key', 'Winter boot', 'Book', 'Arctic hare', 'Rocking horse', 'Snowy owl', 'Cocoa mug', 'Music box', 'Koi kite', 'Hourglass', 'Accordion', 'Clove pomander', 'Thread spool', 'Tram car', 'Fountain pen nib', 'Christmas pudding', 'Nutcracker', 'Christmas robin'].filter(kind=>!options.kind.includes(kind));

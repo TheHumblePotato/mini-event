@@ -17,16 +17,6 @@ export function printingPlate(){
   };
 }
 
-// Rime clings to last summer's seed stalks. The crystals stay planted when the view pans.
-export function frostStalks(){
-  const stems=[[129,255,.8,-14],[135,255,.57,18],[281,246,.67,13],[285,247,.42,38],[-22,249,.75,-27],[374,261,.9,8]];
-  return stems.map(([x,y,size,angle])=>`<g transform="translate(${x} ${y}) scale(${size})">
-    <path fill="#a7bbb3" d="m-6 1 8-2 13 1-11 2z"/><g transform="rotate(${angle})" fill="none" stroke-linecap="round">
-      <path stroke="#7f8b78" stroke-width="1.6" d="M0 0q.8-12-4.5-23m4 16-7-8m6 4 6-9"/>
-      <path stroke="#f8f8e9" stroke-width="1.2" d="M-.6-6q.2-8-4.8-18m3.1 11-5.8-10m4.8 6-5.4-3.5m5.4 4.5 1.8-11m-.5 14.5 4.9-9m-.6 6 3.5-5.7M-4-11l-5.8-5m7 2.4-1.6-6"/>
-      <path stroke="#e5eee2" stroke-width=".72" d="m-4-20-3-2.5m2.5 1 .1-3.6m1.8 5.1 2.6-4.8m.6 9.6 3.4-2.5m.1-1.7 2.4-1.9m-12 3-3-1.2"/></g></g>`).join('');
-}
-
 export const skyMarks=`<g class="night-disc" fill="#f6e8c7" opacity=".72">
   <path d="m42 31 .6-1 .6 1-.6 .8zm86-14 .6-.8.5.9-.6.7zm141 29 .7-1.2.65 1.1-.6 1zm105-19 .5-.9.6.8-.5.8z"/>
   <path stroke="#f0e7cf" stroke-linecap="round" stroke-width="1.05" d="m-41 54 .4 0m37-37 .2 .1m63 30 .3 0m37 8 .4 0m17-29 .2 0m43-18 .15 0m56 20 .3 .1m29 25 .15 0m41-40 .35 .1m14 21 .2 .1m71 39 .2 0m53-55 .2 0m38 17 .3 0"/></g>

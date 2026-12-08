@@ -45,13 +45,22 @@ export const bindery = {
       <path fill="none" stroke="#bda28b" stroke-width=".68" d="m-7-52 7 .2m18-3 10 .2m29 3h9m-9 2h5m-18 9h6m-26 6h6m37-1h9m10-8h6"/>
       <path fill="#ddd2ad" d="M-13-33h96v7h-96z"/><text x="34" y="-27.5" text-anchor="middle" fill="#574d3e" font-family="Georgia,serif" font-size="5.1" letter-spacing="1.3">BOOKBINDERY</text>
       <path fill="#786a57" d="M91-32h19v2H91z"/><g transform="translate(104 -31)"><g class="bindery-sign"><path stroke="#796d55" d="M-4 1v4m8-4v4"/><path fill="#325a50" stroke="#c5a478" d="M-7 4H7v10H-7z"/><path fill="#e4cea0" d="M-5 7q3-1 5 1 2-2 5-1v4q-3-1-5 1-3-2-5-1z"/></g></g></g>
-    <g transform="translate(276 199)"><path fill="#9d8d77" d="M0-39l19-15 49 1 21 15V0H0z"/><path fill="#6a7269" d="m-4-40 22-18 53 1 21 19-20-1-11-11-38-1-17 13z"/>
-      <path fill="#e8e6d5" d="m-4-41 21-18 54 1 22 20-8-3-17-13-47-.6-18 13z"/>
-      <path fill="#626856" d="M3-29h12v14H3zm22 10h36V0H25z"/><path fill="#aca281" d="M29-17h28v4H29z"/>
-      <path fill="none" stroke="#827558" d="M-9-26q21 4 51-2"/><g fill="#e7dcc0"><path d="m-6-25 7 1-.7 8-7-1zM5-24h8l-1 9-7-.5zm13 0 7-.5.3 7-7 .7z"/></g>
-      <path stroke="#a89877" d="m-5-21 3 .5m9 1h4m9-2h3"/>
-      <path fill="#81705c" d="M64-17h9v2h-2v10h-3v-10h-4z"/><path fill="#b39771" d="M63-7h13v2H63z"/><path fill="#c5b591" d="M63-8h12v1H63z"/>
-      <path fill="none" stroke="#797365" stroke-width=".7" d="m18-47 15-.7m-11-2 11-.7m28 13 9 1m-2 5 6 1"/></g>
+    <g transform="translate(276 199)">
+      <path fill="#9c8770" d="M0-37h80V0H0z"/><path fill="#7b7464" d="M65-37h15V0H65z"/>
+      <path fill="#59685f" stroke="#4d5b53" stroke-width=".6" d="M-5-36 18-57h45l23 21z"/>
+      <path fill="#879082" d="m18-55 43 .2 19 17H1z"/>
+      <path fill="#e7e2cd" d="M-5-37 17-59h47l23 22-7-1-18-17H19L1-38z"/>
+      <path d="m23-51 35 .2m-30 4h34m-29 4h34" stroke="#a8ae99" stroke-width=".7" fill="none"/>
+      <path fill="#716352" d="M51-54v-14h7v14z"/><path fill="#ebe3ca" d="M50-69h9v2h-9z"/>
+      <path fill="#d3bd90" d="M7-28h15v17H7zm47 0h15v17H54z"/><path fill="#56726c" d="M8-27h13v15H8zm47 0h13v15H55z"/>
+      <path stroke="#cbb78d" stroke-width=".9" d="M14.5-27v15M8-20h13m40-7v15m-6-8h13"/>
+      <path fill="#615f50" d="M30 0v-23q8-5 15 0V0z"/><path fill="#b7b08e" d="M33-21h9v11h-9z"/>
+      <path stroke="#827e64" stroke-width=".7" d="M37.5-20v9m-4-5h8"/><circle cx="42" cy="-5" r=".7" fill="#d9c18e"/>
+      <path fill="#716c5a" d="M27 0h20v2H27z"/><path fill="#d9dcc8" d="m-1 0 26-1 2 1-26 2zm49 0 33-.5 4 2-37 .2z"/>
+      <path fill="none" stroke="#84755e" stroke-width=".55" d="m4-7 8-.2m43 1 8-.2m-3-25h7m-41-2h8"/>
+      <path fill="none" stroke="#83775d" d="M-14-29q12 4 38-1"/><g fill="#e4d8bb" stroke="#b8a989" stroke-width=".35"><path d="m-11-27 7 1-1 8-7-1zM0-26h7l-.4 8H-.5zm11-.5 7-.4.4 8-7 .5z"/></g>
+      <path stroke="#a39574" stroke-width=".55" d="m-10-23 4 .5m7-.5h4m7-.5 4-.2"/>
+    </g>
     <g transform="translate(130 200)"><path fill="#5d6459" d="m-2 0 .9-19L-1-28h2l.2 10L2 0zM-4 0h8v1h-8z"/>
       <path fill="#e5cca0" stroke="#696c5b" stroke-width=".8" d="m-3.2-33 6.4-.2-1 5.5-4 .2z"/><path fill="#5d6459" d="m-4-33 3.3-2.6.7-1.4.8 1.4L4-33z"/><path stroke="#a59173" stroke-width=".6" d="M0-32v4"/>
       <path fill="#dedfc9" d="m-5 1 3-1h6l3 1.5-10 .4z"/></g>`,

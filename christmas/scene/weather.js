@@ -18,8 +18,8 @@ function crystal(ctx){
   ctx.stroke();
 }
 const weatherProfiles={
-  'Graupel':[185,173,26], 'Light pillars':[0,0,0], 'Hoarfrost':[0,0,0],
-  'Ice halo':[0,0,0], 'Spindrift':[205,0,178], 'Sleet':[290,205,45], 'Feather snow':[120,24,5], 'Clear':[0,0,0], 'Lake mist':[0,0,0], 'Diamond dust':[160,13,4],
+  'Graupel':[185,173,26], 'Light pillars':[0,0,0],
+  'Ice halo':[0,0,0], 'Sleet':[290,205,45], 'Feather snow':[120,24,5], 'Clear':[0,0,0], 'Lake mist':[0,0,0], 'Diamond dust':[160,13,4],
   'Snowfall':[240,54,10], 'Flurries':[340,76,43], 'Snowstorm':[720,132,118]
 };
 export function winterAir(){
@@ -36,13 +36,6 @@ export function winterAir(){
     bloom(c,20,20,18,'rgba(196,232,255,.8)');c.fillStyle='#fffbe8';
     c.beginPath();c.moveTo(20,1);c.lineTo(22,17);c.lineTo(35,20);c.lineTo(22,22);
     c.lineTo(20,39);c.lineTo(18,22);c.lineTo(4,20);c.lineTo(18,18);c.fill();
-  });
-  const streamer=texture(80,20,c=>{
-    c.fillStyle='rgba(106,146,160,.66)';c.beginPath();c.moveTo(1,16);
-    c.bezierCurveTo(22,17,45,2,75,9);c.bezierCurveTo(49,7,37,22,1,16);c.fill();
-    c.fillStyle='#fffaf0';c.beginPath();c.moveTo(5,14);c.bezierCurveTo(31,13,47,0,77,7);
-    c.bezierCurveTo(50,5,37,18,5,14);c.fill();
-    for(const [x,y,r] of [[66,4,1.4],[74,2,1],[78,5,.8],[54,5,1]]){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();}
   });
   const pellet=texture(18,18,c=>{
     c.fillStyle='#819aa5';c.beginPath();c.ellipse(9,10,6,5.5,-.4,0,2*Math.PI);c.fill();
@@ -83,13 +76,7 @@ export function winterAir(){
       }
       if(mode==='Feather snow'){sprite=flake;s*=1.65;}
       const w=mode==='Sleet'?s*.34:s,h=mode==='Sleet'?s*1.75:s;
-      if(mode==='Spindrift'){
-        const gust=(1+Math.sin(f.x/135+now/1300+f.phase))*.5;
-        const band=height*(.72+.26*f.z)-gust*gust*(5+22*f.z)+cameraY*depth;
-        ctx.globalAlpha=.42+.47*f.z;
-        if(f.phase<2.2)ctx.drawImage(streamer,x,band,26+s*3.3,6+s*1.15);
-        else ctx.drawImage(clump,x,band+Math.sin(f.phase*4)*6,2.5+s*.76,2+s*.4);
-      }else if(mode==='Graupel'){
+      if(mode==='Graupel'){
         const ground=height*(.73+.26*f.z);
         if(f.y>=ground){
           f.bounce+=dt*(3.1+f.z);
@@ -119,7 +106,7 @@ export function winterAir(){
     camera(x,y){cameraX=x;cameraY=y;},
     set(value){if(mode===value&&width)return;mode=value in weatherProfiles?value:'Clear';size();wake();},
     shakeBranch(x,y,dx){
-      if(!['Snowfall','Flurries','Snowstorm','Feather snow','Graupel','Hoarfrost'].includes(mode))return;
+      if(!['Snowfall','Flurries','Snowstorm','Feather snow','Graupel'].includes(mode))return;
       for(let i=0;i<4&&powder.length<180;i++){
         const spread=Math.random();
         powder.push({sprite:i===0?soft:clump,x:x-cameraX+(spread-.5)*15,y:y-cameraY+2,

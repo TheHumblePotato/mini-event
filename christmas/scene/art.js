@@ -1,3 +1,5 @@
+import {curatedOrnaments} from './curated-ornaments.js';
+import {options} from '../data/model.js';
 import {christmasKeepsakes} from './christmas-keepsakes.js';
 import {finishKeepsake} from './ornament-finish.js';
 import {heirlooms} from './heirlooms.js';
@@ -47,14 +49,24 @@ function enamel(color){
   const blend=(target,ratio)=>'#'+rgb.map((c,i)=>Math.round(c*(1-ratio)+target[i]*ratio).toString(16).padStart(2,'0')).join('');
   return '--enamel-line:'+blend([255,248,222],.78)+';--enamel-shade:'+blend([32,42,37],.48)+';--enamel-glass:'+blend([235,247,234],.84);
 }
+function ornamentArt(kind){
+  return curatedOrnaments[kind]??finishKeepsake(kind,shapes[kind]);
+}
+function mounting(kind){
+  if(!curatedOrnaments[kind])return '<path d="M0-13v8" stroke="#aa8956"/>'+loop;
+  if(kind==='Candle')return '<path d="M0-14q-8 0-8 8v8" fill="none" stroke="#b49a68" stroke-width=".45"/>';
+  if(kind==='Cocoa mug')return '<path d="M0-14q8 1 8 10" fill="none" stroke="#b49a68" stroke-width=".45"/>';
+  return '<path d="M0-14v2m0 4v1" stroke="#b49a68" stroke-width=".55"/><ellipse cy="-10" rx="1.2" ry="1.8" fill="none" stroke="#b49a68" stroke-width=".6"/>';
+}
 export function ornamentIcon(kind,color){
-  return '<svg viewBox="-12 -15 24 27" aria-hidden="true" style="color:'+palette[color]+';'+enamel(color)+'" fill="currentColor"><path d="M0-13v8" stroke="#aa8956"/>'+loop +finishKeepsake(kind,shapes[kind])+'</svg>';
+  return '<svg viewBox="-12 -15 24 27" aria-hidden="true" style="color:'+palette[color]+';'+enamel(color)+'" fill="currentColor">'+mounting(kind)+ornamentArt(kind)+'</svg>';
 }
 export function scene(tree, animatedWeather=false) {
+  tree={...tree,weather:options.weather.includes(tree.weather)?tree.weather:'Clear'};
   const narrow=tree.species==='Cypress';
   const spruce=tree.species==='Spruce';
 
-  const flakes=animatedWeather||['Clear','Ice halo','Lake mist','Light pillars','Hoarfrost'].includes(tree.weather)?'':Array.from({length:tree.weather==='Flurries'?115:65},()=>{
+  const flakes=animatedWeather||['Clear','Ice halo','Lake mist','Light pillars'].includes(tree.weather)?'':Array.from({length:tree.weather==='Flurries'?115:65},()=>{
     const r=Math.random(),x=Math.random()*1100-350;
     const duration=(tree.weather==='Flurries'?8:14)+(1-r)*10;
     return '<ellipse cx="'+x+'" cy="-20" rx="'+(.22+r*.68)+'" ry="'+(.33+r*.74)+'" style="--fall:'+duration+'s;--phase:-'+Math.random()*duration+'s;--drift:'+(tree.weather==='Flurries'?45+r*45:4+r*14)+'px;opacity:'+(.32+r*.53)+'" fill="#fffaf0"/>';
@@ -66,9 +78,9 @@ export function scene(tree, animatedWeather=false) {
     const x=200+(hanger ? hanger[0] : offset*(narrow?.62:spruce?.82:1));
     const y=hanger ? hanger[1]+12 : tree.species==='Scots pine'?level*.89+9:level;
     const label=card.kind+' ornament';
-    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="'+enamel(card.color)+';--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#fff5cb" stroke-dasharray="2 2"/><g class="charm"><path d="M0-12v7" stroke="#fff0c2"/>'+loop+finishKeepsake(card.kind,shapes[card.kind])+'</g></g>';
+    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="'+enamel(card.color)+';--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#fff5cb" stroke-dasharray="2 2"/><g class="charm">'+mounting(card.kind)+ornamentArt(card.kind)+'</g></g>';
   }).join('');
-  const star=treeTopper(tree.star);
+  const star=treeTopper(tree.star,tree.species);
   const {distance,middle,ground}=panorama(tree.setting,tree.weather);
   return `<svg data-setting="${tree.setting}" data-weather="${tree.weather}" role="${animatedWeather?'group':'img'}" aria-label="Decorated winter tree" viewBox="-90 0 580 310">
     <g class="horizon">${distance}</g><g class="village">${middle}</g>

@@ -8,7 +8,7 @@ const tabDrafts=new Map();
 export function workshop(dialog,card,name,draftKey,onSave){
   const sheet=dialog.querySelector('#sheet');
   const original={kind:'Bell',color:'Gold',paper:'Parchment',visibility:options.visibility[0],message:'',...card,name};
-  const draft={...original};
+  const draft={...original,kind:options.kind.includes(original.kind)?original.kind:options.kind[0]};
   let saved=tabDrafts.get(draftKey);
   try{saved=saved??JSON.parse(sessionStorage.getItem(draftKey));}catch{}
   for(const key of fields){

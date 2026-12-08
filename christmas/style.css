@@ -353,3 +353,7 @@ svg[data-setting="Bookbindery lane"]{--day-sky:#d9c4ae;--night-sky:#373c51}
 }
 @media(hover:none){.workshop [data-choices=kind] label:is(:hover,:focus-within) svg{transform:none}}
 @media(prefers-reduced-motion:reduce){.charm,.hanging:hover .charm,.workshop .workbench>svg,dialog[open]{animation:none}}
+.beacon .beam{opacity:.55;pointer-events:none}
+[data-theme=dark] .beacon .beam{opacity:1}
+@media(prefers-reduced-motion:no-preference){#scene .beacon .beam{animation:beacon-haze 14s ease-in-out infinite}
+@keyframes beacon-haze{0%,100%{opacity:.75}45%{opacity:1}70%{opacity:.88}}}

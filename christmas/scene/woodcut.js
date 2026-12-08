@@ -1,6 +1,6 @@
 import {sceneIncidents} from './scene-incidents.js';
 import {landscapeDetails} from './field-details.js';
-import {skyMarks,printingPlate,firPrint,frostStalks} from './print.js';
+import {skyMarks,printingPlate,firPrint} from './print.js';
 import {inkTrees} from './ink-trees.js';
 import {villageScenes,gondolaLine} from './villages.js';
 import {landscapes,lightPillars} from './winter-landscapes.js';
@@ -56,7 +56,7 @@ export function panorama(setting,weather){
     <path fill="#f7f7e9" d="m48 234 8-5 9 2 4 3-9-1-4 1zm281 7 6-5 9 1 5 3-9-1z"/>
     <g stroke="#9c9880" fill="none" stroke-width=".8"><path d="m79 236-2-7-3-3m7 10 2-5 3-2m237 15-3-7m3 4 3-5"/></g>
     <path fill="#cadbd3" d="M-110 260q92-24 184-18-122 4-184 31zm452 1q86-30 168-24v5q-90-2-168 19z"/>
-    ${landscape?.ground ?? ''}${detail.ground??''}${weather==='Hoarfrost'?frostStalks():''}`;
+    ${landscape?.ground ?? ''}${detail.ground??''}`;
   return {distance:sky+(weather==='Light pillars'?lightPillars():'')+ridge,middle:village+(detail.middle??'')+sceneIncidents(setting)+(weather==='Lake mist'?mistBank():''),ground};
 }
 export function foliage(species){
