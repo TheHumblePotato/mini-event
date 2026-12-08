@@ -73,7 +73,7 @@ for(const released of [false,true]){
       assert.equal((await guest.call('view',{id,page:Number.MAX_SAFE_INTEGER})).cards[0].name,'Alex Smith');
     }
     const seek=account('exception','carolynj30@lakesideschool.org');
-    const winterStyle={...choices,species:'European larch',setting:'Heron marsh',weather:'Light pillars',star:'Tin swallow'};
+    const winterStyle={...choices,species:'European larch',setting:'Heron marsh',weather:'Light pillars',star:'Paper angel'};
     const seekId=await seek.call('create',winterStyle);
     const seekTree='winterEvents/christmas2026/trees/'+seekId;
     assert.equal((await direct(seek,seekTree)).data().name,'Seek J');
@@ -84,6 +84,13 @@ for(const released of [false,true]){
     assert.equal((await direct(seek,seekTree)).data().name,'Seek J');
     await seek.call('hang',{...card,kind:'Thread spool',paper:'Tide chart',color:'Lampblack',name:'Requested alias'});
     assert.equal((await direct(owner,treePath+'/ornaments/exception')).data().name,'Seek J');
+    await assertFails(owner.call('remove',{id}));
+    await assertFails(sdk.deleteDoc(sdk.doc(reader.db,treePath+'/ornaments/exception')));
+    await seek.call('remove',{id});
+    assert.equal((await direct(owner,treePath+'/ornaments/exception')).exists(),false);
+    assert.equal((await direct(seek,treePath+'/letters/exception')).exists(),false);
+    assert.equal((await seek.call('view',{id})).mine,null);
+    await seek.call('remove',{id});
     console.log('Passed Firestore school-account flow '+(released?'after':'before')+' the reveal.');
   }finally{await env.cleanup();}
 }

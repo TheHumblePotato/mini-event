@@ -155,9 +155,22 @@ async function renderPage(request,page){
     };
   }
   if(!tree.owner){
+    if(tree.mine){
+      const remove=document.createElement('button');
+      remove.textContent='Remove your ornament';
+      remove.onclick=async()=>{
+        remove.disabled=true;
+        try{
+          await call('remove',{id});
+          try{sessionStorage.removeItem('winter-draft/'+accountKey+'/'+id);}catch{}
+          await render(currentPage);status('Your ornament was removed.');
+        }catch(error){status(error.message);remove.disabled=false;}
+      };
+      $('actions').append(remove);
+    }
     const compose=document.createElement('button');
     compose.className='primary';compose.textContent=tree.mine?'Edit your ornament':'Hang an ornament';
-    $('actions').append(compose);
+    $('actions').prepend(compose);
     compose.onclick=()=>{status('');dismiss=workshop(dialog,tree.mine,signature,'winter-draft/'+accountKey+'/'+id,async values=>{
       await call('hang',{id,...values});
       dialog.close();

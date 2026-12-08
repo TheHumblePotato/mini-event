@@ -1,0 +1,5 @@
+export const christmasKeepsakes={
+  "Christmas pudding": "<path fill=\"#78503b\" d=\"M-8 5q0-12 8-12T8 5z\"/><path fill=\"#f8ebcb\" d=\"M-7-2q7-9 14 0L5 2 2 0 0 3-3 0-3 2z\"/><path fill=\"#64835c\" d=\"m0-6-5-4 4-.5 2-3 2 3 4 1-5 2z\"/><circle cy=\"-6\" r=\"1.7\" fill=\"currentColor\"/><path d=\"M-9 6H9\" stroke=\"#d5b07b\" stroke-width=\"1.5\"/>",
+  "Nutcracker": "<path fill=\"#e2b884\" d=\"M-3-6h6v5h-6z\"/><path d=\"M-4-12h8v6h-8zm-5 11H5L4 5h-8z\"/><path fill=\"#efe2bd\" d=\"M-3 5h2v6h-2zm4 0h2v6H1z\"/><path fill=\"#5d5349\" d=\"M-4 10h3v2h-4zm5 0h3l1 2H1z\"/><path stroke=\"#d7ba78\" d=\"M0-1v6m-3-14h6m-8 10v4m10-4v4\"/><path stroke=\"#54483c\" d=\"m-2-4 .1 0m3.8 0h.1m-4 2h4\"/><path fill=\"#fff0cf\" d=\"m-2 0 2 2 2-2v3H-2z\"/>",
+  "Christmas robin": "<path fill=\"#806750\" d=\"M-8 3q-2-9 5-10 6-2 9 4l3 1-3 2Q6 9-3 8l-7 3 2-6z\"/><path d=\"M-3-3q7-4 8 2 1 6-5 6-5-1-3-8z\"/><path fill=\"#a18b65\" d=\"M-7-1q-2 4 4 7l3-5z\"/><circle cx=\"3\" cy=\"-4\" r=\".8\" fill=\"#2c3931\"/><path stroke=\"#ddbd83\" d=\"m-2 8-1 3m5-3 1 3\"/><path fill=\"#ddbd83\" d=\"m6-3 4 1-4 1z\"/>"
+};

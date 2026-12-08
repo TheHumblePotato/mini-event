@@ -11,7 +11,7 @@ export function treeStyleFields(form, tree, stage) {
     const select = document.createElement('select');
     select.name = key;
     for (const value of options[key]) select.add(new Option(value, value));
-    select.value = tree[key] ?? options[key][0];
+    select.value = options[key].includes(tree[key]) ? tree[key] : options[key][0];
     label.append(select);
     controls.append(label);
   }

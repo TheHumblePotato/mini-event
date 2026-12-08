@@ -1,3 +1,5 @@
+import {christmasKeepsakes} from './christmas-keepsakes.js';
+import {finishKeepsake} from './ornament-finish.js';
 import {heirlooms} from './heirlooms.js';
 import {winterKeepsakes} from './winter-keepsakes.js';
 import {winterHangers} from './winter-trees.js';
@@ -6,7 +8,7 @@ import {keepsakes} from './keepsakes.js';
 import {panorama,foliage} from './woodcut.js';
 // Cut-paper scene with one painted ornament for each visitor submission.
 const loop='<ellipse cy="-8" rx="1.6" ry="2" fill="none" stroke="#d4b783" stroke-width=".8"/>';
-const shapes={...keepsakes,...heirlooms,...winterKeepsakes,
+const shapes={...christmasKeepsakes,...keepsakes,...heirlooms,...winterKeepsakes,
   Skate:`<path fill="none" stroke="#71828a" stroke-linecap="round" stroke-width="1.15" d="M-5 4.7v3.5m8-3 .2 2.9M-8 8.2q5 1.6 14 .2Q9 8 9.8 5.7"/>
     <path d="m-7-7 6.4-.4 1.4 5q.4 2 4.1 3 4 1 3.8 3.3-.4 1.8-4.1 2H-7.6z"/><path fill="#67503f" d="M-7.8 3.7q6.3 1.2 16-.4L8 5.2Q.5 7-7.8 5.6z"/>
     <path fill="#e4d7b6" d="m-7-8 6.2-.3.3 1.8-6.6.3z"/><path fill="none" stroke="#f6e3b8" stroke-width=".68" d="m-3.4-5.7 2.9.4-2.7 1.1 3.2.5-2.8 1.3 3.6.4M-6 .1q.2 2.5 1.9 3"/>`,
@@ -39,8 +41,14 @@ export const palette={
   'Rose quartz':'#eea6ba',Pewter:'#90949b',Peacock:'#258e91',
   Lampblack:'#39383c',Lichen:'#b1b959',Ultramarine:'#383d94','Lilac chalk':'#d8c9eb'
 };
+function enamel(color){
+  const hex=palette[color]??palette.Gold;
+  const rgb=hex.slice(1).match(/../g).map(c=>parseInt(c,16));
+  const blend=(target,ratio)=>'#'+rgb.map((c,i)=>Math.round(c*(1-ratio)+target[i]*ratio).toString(16).padStart(2,'0')).join('');
+  return '--enamel-line:'+blend([255,248,222],.78)+';--enamel-shade:'+blend([32,42,37],.48)+';--enamel-glass:'+blend([235,247,234],.84);
+}
 export function ornamentIcon(kind,color){
-  return '<svg viewBox="-12 -15 24 27" aria-hidden="true" style="color:'+palette[color]+'" fill="currentColor"><path d="M0-13v8" stroke="#aa8956"/>'+loop+shapes[kind]+'</svg>';
+  return '<svg viewBox="-12 -15 24 27" aria-hidden="true" style="color:'+palette[color]+';'+enamel(color)+'" fill="currentColor"><path d="M0-13v8" stroke="#aa8956"/>'+loop +finishKeepsake(kind,shapes[kind])+'</svg>';
 }
 export function scene(tree, animatedWeather=false) {
   const narrow=tree.species==='Cypress';
@@ -57,9 +65,8 @@ export function scene(tree, animatedWeather=false) {
     const hanger=winterHangers(tree.species)?.[i%slots.length];
     const x=200+(hanger ? hanger[0] : offset*(narrow?.62:spruce?.82:1));
     const y=hanger ? hanger[1]+12 : tree.species==='Scots pine'?level*.89+9:level;
-    const sender=String(card.name??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-    const label=card.kind+' ornament'+(sender?' from '+sender:'');
-    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><title>'+label+'</title><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#fff5cb" stroke-dasharray="2 2"/><g class="charm"><path d="M0-12v7" stroke="#fff0c2"/>'+loop+shapes[card.kind]+'</g></g>';
+    const label=card.kind+' ornament';
+    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="'+enamel(card.color)+';--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#fff5cb" stroke-dasharray="2 2"/><g class="charm"><path d="M0-12v7" stroke="#fff0c2"/>'+loop+finishKeepsake(card.kind,shapes[card.kind])+'</g></g>';
   }).join('');
   const star=treeTopper(tree.star);
   const {distance,middle,ground}=panorama(tree.setting,tree.weather);

@@ -28,6 +28,11 @@ export function demoCall(email,action,input={}) {
     const entries=Object.entries(tree.cards),paging=treePage(entries.length,input.page);
     return {...view(tree.scene,entries.slice(paging.start,paging.start+ornamentsPerTreePage),email),...paging,mine:tree.cards[email]??null};
   }
+  if(action==='remove'){
+    if(tree.scene.owner===email)throw Error('Only the sender can remove an ornament.');
+    delete tree.cards[email];
+    localStorage.setItem(key,JSON.stringify(trees));return true;
+  }
   if(action!=='hang'||tree.scene.owner===email) throw Error('Visit a friend to leave an ornament.');
   tree.cards[email]={...makeCard(input,name),branch:tree.cards[email]?.branch??'Anywhere'};
   localStorage.setItem(key,JSON.stringify(trees));

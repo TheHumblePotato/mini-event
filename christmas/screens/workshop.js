@@ -2,7 +2,6 @@ import {letter} from './letter.js';
 import {options} from '../data/model.js';
 import {ornamentIcon,palette} from '../scene/art.js';
 
-const featuredKinds=['Tiny violin','Gift','Ribbon'];
 const fields=['kind','color','paper','visibility','message'];
 const tabDrafts=new Map();
 
@@ -55,12 +54,11 @@ export function workshop(dialog,card,name,draftKey,onSave){
     function choices(key,title,illustrated=false){
       const group=document.createElement('fieldset');
       const legend=document.createElement('legend');legend.textContent=title;group.append(legend);
-      const values=illustrated?[...featuredKinds,...options.kind.filter(kind=>!featuredKinds.includes(kind))]:options[key];
+      const values=options[key];
       group.dataset.choices=key;
       for(const value of values){
         const label=document.createElement('label'),radio=document.createElement('input');
         radio.type='radio';radio.name=key;radio.value=value;radio.checked=draft[key]===value;
-        if(illustrated&&featuredKinds.includes(value))label.className='featured-ornament';
         const face=document.createElement('span');
         if(key==='paper')face.dataset.stock=value;
         if(key==='color'){face.dataset.finish=value;face.style.setProperty('--finish',palette[value]);}

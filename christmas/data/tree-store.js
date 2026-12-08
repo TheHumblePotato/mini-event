@@ -106,6 +106,13 @@ export function createTreeStore(db,sdk){
     const tree=doc(trees,input.id);
     if(action==='view')return visit(tree,uid,input.page);
     if(action==='customize'){await updateDoc(tree,{...treeSettings(input),name});return true;}
+    if(action==='remove'){
+      await runTransaction(db,async tx=>{
+        tx.delete(doc(tree,'ornaments',uid));
+        tx.delete(doc(tree,'letters',uid));
+      });
+      return true;
+    }
     if(action!=='hang')throw Error('Unknown tree action.');
     const {message,...appearance}=makeCard(input,name);
     const ornament=doc(tree,'ornaments',uid),letter=doc(tree,'letters',uid),clock=doc(event,'postmarks',uid);

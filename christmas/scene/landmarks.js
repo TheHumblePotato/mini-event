@@ -1,3 +1,5 @@
+import {topperDetails} from './topper-details.js';
+import {options} from '../data/model.js';
 import {winterToppers} from './winter-keepsakes.js';
 
 export function harbor(){
@@ -26,7 +28,7 @@ export function mistBank(){
   return `<g pointer-events="none" class="mist-bank"><defs><radialGradient id="${id}"><stop stop-color="#e4f0f0" stop-opacity=".72"/><stop offset=".56" stop-color="#dae9e8" stop-opacity=".32"/><stop offset="1" stop-color="#d8e6e7" stop-opacity="0"/></radialGradient></defs><g fill="url(#${id})"><ellipse cx="63" cy="185" rx="170" ry="8"/><ellipse cx="291" cy="190" rx="152" ry="9"/><ellipse cx="138" cy="198" rx="135" ry="6"/></g></g>`;
 }
 export function treeTopper(type){
-  if(type==='None')return '';
+  if(type==='None'||!options.star.includes(type))return '';
   const forms={...winterToppers,
     'Crescent moon':'<path fill="#efcf84" d="M4-13A13 13 0 1 0 12 6Q-4 8 4-13z"/><path fill="#fff1c4" d="m6-6 1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/>',
     'Solstice sun':'<g stroke="#ddad54" stroke-width="2"><path d="M0-16v5m0 22v4m-16-15h5m22 0h5m-26-11 4 4m12 13 4 4m0-21-4 4m-13 13-4 4"/></g><circle r="8.8" fill="#f4d58e"/><circle r="5.8" fill="none" stroke="#ce9752"/>',
@@ -37,6 +39,6 @@ export function treeTopper(type){
     'Ribbon bow':'<path fill="#ba5a55" d="M0-1Q-14-13-12-1t12 2q8 9 13 2t-13-4zM-2 2l-6 12 5-2 2 3 3-13 4 11 1-4 4 1L3 1z"/><circle r="2.6" fill="#dfb77e"/>'
   };
   const shape=forms[type]||`<path fill="${type==='Brass'?'#ffce63':type==='Rose gold'?'#f5b395':'#e1eeef'}" d="m0-12 3 8 9 1-7 5 2 9-7-5-8 5 3-9-7-5 9-1z"/>`;
-  return '<g transform="translate(200 49)">'+shape+'</g>';
+  return '<g transform="translate(200 49)">'+shape+(topperDetails[type]??'')+'<path d="M-1 10v6h2v-6" fill="#aa8856"/></g>';
 }
 
