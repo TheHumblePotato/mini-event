@@ -16,12 +16,14 @@ export function workshop(dialog,card,name,draftKey,onSave){
   }
   const titles=['Pick a keepsake','Write your Christmas note','Hang your ornament'];
   let step=saved?.step===1||saved?.step===2?saved.step:0,saving=false;
+  let draftTimer;
   function keepDraft(){
     const entry={step,...Object.fromEntries(fields.map(key=>[key,draft[key]]))};
     tabDrafts.set(draftKey,entry);
     try{sessionStorage.setItem(draftKey,JSON.stringify(entry));}catch{}
   }
   function clearDraft(){
+    clearTimeout(draftTimer);
     tabDrafts.delete(draftKey);
     try{sessionStorage.removeItem(draftKey);}catch{}
   }
@@ -43,6 +45,10 @@ export function workshop(dialog,card,name,draftKey,onSave){
   function draw(){
     sheet.innerHTML='<form class="workshop"><small></small><h2 tabindex="-1"></h2><div class="workbench"></div><div class="tools"></div><p role="status"></p><footer></footer></form>';
     const form=sheet.firstChild, tools=form.querySelector('.tools'), footer=form.querySelector('footer');
+    form.addEventListener('input',()=>{
+      clearTimeout(draftTimer);
+      draftTimer=setTimeout(keepDraft,250);
+    });
     form.querySelector('small').textContent='Ornament workshop   /   '+(step+1)+' of 3';
     form.querySelector('h2').textContent=titles[step];
     function sample(){

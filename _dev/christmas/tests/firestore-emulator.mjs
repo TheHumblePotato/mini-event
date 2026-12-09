@@ -31,6 +31,7 @@ for(const released of [false,true]){
     assert.equal((await guest.call('view',{id,page:Number.MAX_SAFE_INTEGER})).page,1);
     const treePath='winterEvents/christmas2026/trees/'+id;
     const direct=(actor,path)=>sdk.getDocFromServer(sdk.doc(actor.db,path));
+    await assertFails(sdk.getDocFromServer(sdk.doc(env.unauthenticatedContext().firestore(),treePath)));
     await assertFails(direct(account('outside','x@example.org'),treePath));
     await assertFails(direct(account('unverified','samj29@lakesideschool.org',false),treePath));
     await assertFails(reader.call('customize',{id,...choices,visibility:'Public'}));
@@ -44,6 +45,10 @@ for(const released of [false,true]){
     assert.equal(owned.cards[0].name,'Alex Smith');
     assert.equal(owned.cards[0].message,released?card.message:null);
     const note=treePath+'/letters/guest';
+    assert.equal((await direct(guest,note)).data().message,card.message);
+    await assertFails(sdk.getDocsFromServer(sdk.collection(reader.db,treePath+'/letters')));
+    await assertFails(sdk.deleteDoc(sdk.doc(guest.db,note)));
+    await assertFails(sdk.deleteDoc(sdk.doc(guest.db,'winterEvents/christmas2026/postmarks/guest')));
     await assertFails(direct(reader,note));
     if(!released)await assertFails(direct(owner,note));
     await assertFails(guest.call('hang',{...card,message:'Too soon'}));
@@ -54,6 +59,10 @@ for(const released of [false,true]){
     const publicView=await reader.call('view',{id});
     assert.equal(publicView.total,1);assert.equal(publicView.cards[0].message,released?card.message:null);
     if(!released)await assertFails(direct(reader,note));
+    await env.withSecurityRulesDisabled(ctx=>sdk.updateDoc(sdk.doc(ctx.firestore(),'winterEvents/christmas2026/postmarks/guest'),{at:sdk.Timestamp.fromMillis(0)}));
+    await guest.call('hang',{...card,visibility:'Private'});
+    await assertFails(direct(reader,note));
+    assert.equal((await owner.call('view',{id})).cards[0].message,released?card.message:null);
     if(!released){
       await env.withSecurityRulesDisabled(async ctx=>{
         const db=ctx.firestore(),batch=sdk.writeBatch(db);

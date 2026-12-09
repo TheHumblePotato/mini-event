@@ -58,6 +58,7 @@ export function letter(card,editable=false){
   }
   function fit(part,offset){
     if(card.sealed){
+      lastWidth=text.clientWidth;lastHeight=text.clientHeight;
       pages=[{part:0,start:0,end:sections[0].length}];index=0;show();return;
     }
     const w=text.clientWidth,h=text.clientHeight;
@@ -76,14 +77,16 @@ export function letter(card,editable=false){
   next.onclick=()=>{if(index+1<pages.length){index++;show();}};
   if(editable){
     text.placeholder='Dear friend, …';
-    text.oninput=event=>{
+    function updateText(event){
       if(event.isComposing)return;
       const p=pages[index],part=sections[p.part],cursor=p.start+text.selectionEnd;
       sections[p.part]=part.slice(0,p.start)+text.value+part.slice(p.end);
       card.message=sections.join('\f');text.setCustomValidity('');
       fit(p.part,cursor);
       const local=cursor-pages[index].start;text.setSelectionRange(local,local);
-    };
+    }
+    text.oninput=updateText;
+    text.oncompositionend=updateText;
     const add=document.createElement('button');add.type='button';add.textContent='+ Add page';nav.append(add);
     add.onclick=()=>{
       const p=pages[index],tail=sections[p.part].slice(p.end);
