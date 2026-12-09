@@ -1,6 +1,8 @@
-// Twelve workshop ornaments, drawn around a single attachment at (0,-9).
+import {restoredOrnaments} from './restored-ornaments.js';
+// Thirty workshop ornaments, drawn around a single attachment at (0,-9).
 // The colored surface, its shaded edge, and its decoration share the same contour.
 export const curatedOrnaments={
+ ...restoredOrnaments,
  Bell:`<path fill="#8c693e" d="M-2-7v-1.2q2-1.5 4 0V-7z"/><path d="M0-7.5c-3.8 0-5.4 2.7-5.5 6.8-.1 2.4-1 4-2.5 5.5Q0 8 8 4.8C6.2 3 5.6 1.5 5.5-.7 5.4-4.8 3.8-7.5 0-7.5z" stroke="var(--enamel-shade)" stroke-width=".5"/>
  <path fill="var(--enamel-shade)" opacity=".5" d="M2-6.7q3 1.7 2.7 6.5-.3 3.1 1.3 5.5L2.7 6Q6 2.4 2-6.7z"/><path d="M-3.3-3q-1.1 2.3-.9 4.6M-6 4q6 2 12 0" fill="none" stroke="var(--enamel-line)" stroke-width=".65" stroke-linecap="round"/><ellipse cy="5.1" rx="7.2" ry="1.5" fill="#776147"/><ellipse cy="4.8" rx="6.8" ry=".8" fill="#c5a16c"/><g class="clapper"><path d="M0 5v3" stroke="#756347" stroke-width=".8"/><circle cy="8.2" r="1.5" fill="#d5ae6b"/></g>`,
  Bauble:`<circle cy="1" r="7.7" stroke="var(--enamel-shade)" stroke-width=".45"/><path d="M3-6Q10 0 5 6q-2 2-5 2 9-4 3-14z" fill="var(--enamel-shade)" opacity=".5"/><path d="M-4-3q-2 2-1.3 4" fill="none" stroke="var(--enamel-line)" stroke-width=".85" stroke-linecap="round"/><path d="M-2.4-8H2.4l.7 2.1h-6.2z" fill="#c3a06a"/><path d="M-1.5-7.7v1.5M0-7.7v1.5m1.5-1.5v1.5" stroke="#7e6948" stroke-width=".4"/><path d="M-7 1q7 3 14 0M-6.5 3.2q6.5 3 13 0" fill="none" stroke="var(--enamel-line)" stroke-width=".5"/><g fill="var(--enamel-line)"><path d="m0-2 .5 1.2 1.3.3-1.3.4L0 1.2l-.5-1.3-1.3-.4 1.3-.3z"/><circle cx="-4" cy="2.4" r=".4"/><circle cx="4" cy="2.4" r=".4"/></g>`,

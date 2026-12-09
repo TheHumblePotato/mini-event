@@ -357,3 +357,41 @@ svg[data-setting="Bookbindery lane"]{--day-sky:#d9c4ae;--night-sky:#373c51}
 [data-theme=dark] .beacon .beam{opacity:1}
 @media(prefers-reduced-motion:no-preference){#scene .beacon .beam{animation:beacon-haze 14s ease-in-out infinite}
 @keyframes beacon-haze{0%,100%{opacity:.75}45%{opacity:1}70%{opacity:.88}}}
+/* A letter opens directly over the scene, with its controls outside the paper. */
+dialog:has(.letter-reader){
+ width:min(92vw,58rem);padding:2.5rem .5rem .6rem;max-height:94dvh;
+ border:0;border-radius:0;background:transparent;box-shadow:none;overflow:auto
+}
+dialog:has(.letter-reader)::backdrop{background:#0c2229a6;backdrop-filter:blur(3px)}
+dialog:has(.letter-reader)>.close{
+ position:absolute;top:0;right:.5rem;float:none;width:2.25rem;height:2.25rem;padding:0;
+ display:grid;place-items:center;border:1px solid #e6e4cd66;border-radius:50%;
+ background:#213e38d9;color:#fff5dc;font:1.25rem Georgia,serif
+}
+.letter-reader .stationery{
+ margin:.4rem 0 .8rem;border-radius:2px;padding:clamp(1.2rem,4vw,3rem);
+ box-shadow:0 14px 45px #071c2840,0 3px 0 -1px var(--paper-color),0 4px 0 -1px var(--ink-rule);
+ border:1px solid var(--ink-rule)
+}
+.letter-reader .stationery header{font-weight:400;letter-spacing:.12em;border-bottom:1px solid color-mix(in srgb,var(--ink-rule) 55%,transparent)}
+.letter-reader .stationery .letter-seal{border:0;background:transparent;transform:none}
+.letter-reader .page-turns{padding:.3rem 0;border:0;color:#f4ead3}
+.letter-reader.sealed-letter .stationery{max-width:34rem;margin:.4rem auto .8rem;text-align:center}
+.letter-reader.sealed-letter .stationery .letter-seal{float:none;display:grid;place-items:center;width:6rem;height:7rem;margin:1.2rem auto .6rem}
+.letter-reader.sealed-letter .letter-seal svg{width:5rem;height:5.7rem}
+.letter-reader.sealed-letter .letter-text{
+ width:100%;height:auto;min-height:0;margin:1rem auto 1.8rem;max-width:26rem;
+ font:normal clamp(1.05rem,2vw,1.22rem)/1.7 Georgia,serif;overflow:visible
+}
+.letter-reader.sealed-letter .stationery footer{justify-content:center;padding-top:.8rem;border-top:1px solid var(--ink-rule);font-size:.95rem}
+@media(max-width:560px){
+ dialog:has(.letter-reader){width:96vw;padding:2.6rem .35rem .4rem;max-height:96dvh}
+ .letter-reader .stationery{padding:1.1rem 1.2rem}
+ .letter-reader.sealed-letter .stationery .letter-seal{height:6.3rem;margin:.8rem auto .3rem}
+ .letter-reader.sealed-letter .letter-text{margin:.8rem 0 1.3rem}
+ .letter-reader .stationery header{font-size:.65rem;letter-spacing:.07em}
+}
+dialog:has(.sealed-letter){width:min(92vw,36rem)}
+.letter-reader .stationery footer{font-weight:400}
+dialog:has(.letter-reader)>.close{width:2.75rem;height:2.75rem}
+dialog:has(.letter-reader){padding-top:3rem}

@@ -53,6 +53,7 @@ function ornamentArt(kind){
   return curatedOrnaments[kind]??finishKeepsake(kind,shapes[kind]);
 }
 function mounting(kind){
+  if(kind==='Lantern')return '<path d="M0-14v3" stroke="#b49a68" stroke-width=".55"/>';
   if(!curatedOrnaments[kind])return '<path d="M0-13v8" stroke="#aa8956"/>'+loop;
   if(kind==='Candle')return '<path d="M0-14q-8 0-8 8v8" fill="none" stroke="#b49a68" stroke-width=".45"/>';
   if(kind==='Cocoa mug')return '<path d="M0-14q8 1 8 10" fill="none" stroke="#b49a68" stroke-width=".45"/>';

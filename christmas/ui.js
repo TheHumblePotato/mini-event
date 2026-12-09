@@ -123,7 +123,10 @@ async function renderPage(request,page){
     dismiss=close;
     const card=tree.cards[index];
     const message=card.message??(tree.released?'A private Christmas note.':'Sealed until December 25. Come back on Christmas morning to open this note.');
-    sheet.replaceChildren(letter({...card,message}));
+    const book=letter({...card,message,sealed:!tree.released});
+    book.classList.add('letter-reader');
+    book.classList.toggle('sealed-letter',!tree.released);
+    sheet.replaceChildren(book);
     dialog.setAttribute('aria-label',card.kind+' from '+card.name);
     dialog.showModal();
   }

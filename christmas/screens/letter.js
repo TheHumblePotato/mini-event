@@ -57,6 +57,9 @@ export function letter(card,editable=false){
     nav.hidden=!editable&&pages.length===1;text.scrollTop=0;
   }
   function fit(part,offset){
+    if(card.sealed){
+      pages=[{part:0,start:0,end:sections[0].length}];index=0;show();return;
+    }
     const w=text.clientWidth,h=text.clientHeight;
     if(w&&h){
       lastWidth=w;lastHeight=h;

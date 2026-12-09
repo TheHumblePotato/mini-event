@@ -1,7 +1,7 @@
 export const options = {
   species: ['Fir', 'Spruce', 'Blue cedar', 'Scots pine', 'Cypress', 'Western hemlock', 'Atlas cedar', 'Giant sequoia', 'Paper birch', 'Monkey puzzle', 'European larch', 'Stone pine'], setting: ['Courtyard', 'Woodland', 'Alpine dusk', 'Frozen lake', 'Northern lights', 'Harbor lights', 'Solstice mill', 'Snowbound railway', 'Glasshouse garden', 'Skating pond', 'Clocktower market', 'Tidepool cove', 'Glacier grotto', 'Summit observatory', 'Heron marsh', 'Bookbindery lane'],
   weather: ['Snowfall', 'Clear', 'Flurries', 'Snowstorm', 'Diamond dust', 'Lake mist', 'Sleet', 'Feather snow', 'Ice halo', 'Graupel', 'Light pillars'], star: ['None', 'Brass', 'Silver', 'Rose gold', 'Glass spire', 'Paper angel', 'Ribbon bow', 'Holly spray', 'Stained glass rosette', 'Straw wheel', 'Bethlehem star', 'Blown glass finial', 'Lace angel'],
-  visibility: ['Public', 'Private'], kind: ['Bell','Bauble','Snowflake','Gift','Ribbon','Mitten','Stocking','Candle','Gingerbread','Wreath','Cocoa mug','Snow globe'],
+  visibility: ['Public', 'Private'], kind: ['Bell','Bauble','Snowflake','Gift','Ribbon','Mitten','Stocking','Candle','Gingerbread','Wreath','Cocoa mug','Snow globe','Heart','Lantern','Candy cane','Snowman','Pinecone','Paper star','Jewel','Drum','Mushroom','Cabin','Book','Acorn','Painted pear','Wrapped sweet','Pocket watch','Teapot','Cardinal','Snowy owl'],
   paper: ['Parchment', 'Botanical', 'Polar blue', 'Cranberry border', 'Linen weave', 'Music manuscript', 'Marbled jade', 'Airmail', 'Field notebook', 'Tide chart'],
   color: ['Cranberry', 'Gold', 'Ice blue', 'Plum', 'Copper', 'Mint', 'Sapphire', 'Evergreen', 'Ivory', 'Mulberry', 'Tangerine', 'Rose quartz', 'Pewter', 'Peacock', 'Lampblack', 'Lichen', 'Ultramarine', 'Lilac chalk']
 };
