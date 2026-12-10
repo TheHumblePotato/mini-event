@@ -21,6 +21,11 @@ for(const released of [false,true]){
     }
     const owner=account('owner','alexs27@lakesideschool.org'),guest=account('guest','alex.smith@lakesideschool.org');
     const reader=account('reader','samj28@lakesideschool.org');
+    const secondInvitee=account('second-invitee','bobk28@lakesideschool.org');
+    await Promise.all([owner.call('register'),guest.call('register'),reader.call('register'),secondInvitee.call('register')]);
+    assert.deepEqual((await owner.call('directory')).map(p=>p.name).sort(),['Alex Smith','Bob K.','Sam J.']);
+    await assertFails(sdk.setDoc(sdk.doc(reader.db,'winterEvents/christmas2026/people/reader'),{name:'Alex Smith'}));
+    await assertFails(sdk.getDocsFromServer(sdk.collection(env.unauthenticatedContext().firestore(),'winterEvents/christmas2026/people')));
     const choices={species:'Fir',setting:'Courtyard',weather:'Clear',star:'None',visibility:'Private'};
     assert.equal(await owner.call('mine'),null);
     const [id,duplicate]=await Promise.all([owner.call('create',choices),owner.call('create',choices)]);
@@ -31,6 +36,22 @@ for(const released of [false,true]){
     assert.equal((await guest.call('view',{id,page:Number.MAX_SAFE_INTEGER})).page,1);
     const treePath='winterEvents/christmas2026/trees/'+id;
     const direct=(actor,path)=>sdk.getDocFromServer(sdk.doc(actor.db,path));
+    const requestPath='winterEvents/christmas2026/invitations/reader/trees/'+id;
+    assert.deepEqual(await owner.call('invite',{id,recipients:['reader','second-invitee']}),{sent:['reader','second-invitee'],failed:[]});
+    assert.equal((await secondInvitee.call('invitations')).length,1);
+    assert.equal((await reader.call('invitations')).length,1);
+    assert.deepEqual(await owner.call('invite',{id,recipients:['reader','reader']}),{sent:['reader'],failed:[]});
+    assert.equal((await reader.call('invitations')).length,1);
+    assert.equal((await reader.call('gallery'))[0].visibility,'Private');
+    assert.equal((await reader.call('gallery'))[0].suggested,true);
+    assert.deepEqual(await guest.call('gallery'),[]);
+    await assertFails(direct(guest,requestPath));
+    await assertFails(sdk.deleteDoc(sdk.doc(owner.db,requestPath)));
+    assert.deepEqual((await owner.call('invite',{id,recipients:['missing','owner']})).sent,[]);
+    assert.deepEqual((await guest.call('invite',{id,recipients:['owner']})).sent,[]);
+    await reader.call('view',{id});
+    assert.deepEqual(await reader.call('invitations'),[]);
+    assert.deepEqual(await reader.call('gallery'),[]);
     await assertFails(sdk.getDocFromServer(sdk.doc(env.unauthenticatedContext().firestore(),treePath)));
     await assertFails(direct(account('outside','x@example.org'),treePath));
     await assertFails(direct(account('unverified','samj29@lakesideschool.org',false),treePath));
@@ -85,6 +106,10 @@ for(const released of [false,true]){
     const winterStyle={...choices,species:'European larch',setting:'Heron marsh',weather:'Light pillars',star:'Paper angel'};
     const seekId=await seek.call('create',winterStyle);
     const seekTree='winterEvents/christmas2026/trees/'+seekId;
+    await seek.call('invite',{id:seekId,recipients:['reader']});
+    assert.equal((await reader.call('invitations')).length,1);
+    await reader.call('hang',{...card,id:seekId});
+    assert.deepEqual(await reader.call('invitations'),[]);
     assert.equal((await direct(seek,seekTree)).data().name,'Seek J');
     await assertFails(sdk.updateDoc(sdk.doc(seek.db,seekTree),{name:'Carolyn J.'}));
     await assertFails(sdk.updateDoc(sdk.doc(owner.db,treePath),{name:'Seek J'}));

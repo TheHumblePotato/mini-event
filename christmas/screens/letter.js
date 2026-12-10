@@ -73,8 +73,27 @@ export function letter(card,editable=false){
     if(index<0)index=0;
     show();
   }
-  prev.onclick=()=>{if(index>0){index--;show();}};
-  next.onclick=()=>{if(index+1<pages.length){index++;show();}};
+  let turning=false;
+  async function turn(direction){
+    const target=index+direction;
+    if(turning||target<0||target>=pages.length)return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){index=target;show();return;}
+    turning=true;prev.disabled=true;next.disabled=true;
+    page.setAttribute('aria-busy','true');
+    if(editable)text.readOnly=true;
+    try{
+      await page.animate([{transform:'perspective(1200px) rotateY(0)',opacity:1},{transform:'perspective(1200px) rotateY('+(-direction*11)+'deg) translateX('+(-direction*5)+'px)',opacity:.35}],{duration:150,easing:'ease-in',fill:'none'}).finished.catch(()=>{});
+      if(!book.isConnected)return;
+      index=Math.min(target,pages.length-1);show();prev.disabled=true;next.disabled=true;
+      await page.animate([{transform:'perspective(1200px) rotateY('+(direction*9)+'deg)',opacity:.4},{transform:'perspective(1200px) rotateY(0)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
+    }finally{
+      turning=false;page.removeAttribute('aria-busy');
+      if(editable)text.readOnly=false;
+      if(book.isConnected)show();
+    }
+  }
+  prev.onclick=()=>turn(-1);
+  next.onclick=()=>turn(1);
   if(editable){
     text.placeholder='Dear friend, …';
     function updateText(event){

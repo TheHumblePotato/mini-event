@@ -1,4 +1,3 @@
-import {letter} from './screens/letter.js';
 import {workshop} from './screens/workshop.js';
 import {scene} from './scene/art.js';
 import {schoolName} from './data/model.js';
@@ -6,15 +5,24 @@ import {treeStyleFields} from './screens/tree-styles.js';
 import {showGallery} from './screens/gallery.js';
 import {showPostcard} from './screens/postcard.js';
 import {local,demo,connection} from './data/session.js';
+import {countdown} from './screens/countdown.js';
+import {showEnvelope,sealForTree,hangOnBranches,cursorSparkles} from './screens/ceremony.js';
+import {shareTree,invitationCenter} from './screens/sharing.js';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const home=!$('content');
+const previewChristmas=demo&&sessionStorage.getItem('winter-preview-christmas')==='1';
 const treeUrl=(args={})=>{
   const url=new URL(home?'christmas/tree.html':'tree.html',location.href);
   for(const [key,value] of Object.entries(args)) url.searchParams.set(key,value);
   if(demo) url.searchParams.set('demo','1');
   return url.href;
 };
+const updateInvitations=invitationCenter(treeUrl);
+async function refreshInvitations(){
+  if(!call)return;
+  try{updateInvitations(await call('invitations'));}catch{updateInvitations([]);}
+}
 function theme(value){
   document.documentElement.dataset.theme=value;
   $('theme').textContent=value==='dark'?'Light mode':'Dark mode';
@@ -25,8 +33,15 @@ $('theme').onclick=()=>{
   localStorage.setItem('winter-theme',value); theme(value);
 };
 const defaults={species:'Fir',setting:'Courtyard',weather:'Snowfall',star:'None'};
-if(home) $('heroArt').innerHTML=scene(defaults);
-else { $('myTree').href=treeUrl(); $('publicTrees').href=treeUrl({gallery:'1'}); }
+if(home){$('heroArt').innerHTML=scene(defaults);$('browseHome').href=treeUrl({gallery:'1'});}
+else { $('myTree').href=treeUrl(); $('publicTrees').href=treeUrl({gallery:'1'});$('browseTrees').href=treeUrl({gallery:'1'}); }
+countdown($('christmasCountdown'),()=>previewChristmas?Date.parse('2026-12-25T08:00:00Z'):Date.now(),()=>{
+  if(home||!call)return;
+  const refresh=()=>render().catch(error=>status(error.message));
+  const active=document.querySelector('dialog[open]');
+  if(active)active.addEventListener('close',refresh,{once:true});else refresh();
+});
+cursorSparkles();
 if(local && !demo){
   const a=document.createElement('a');a.href=treeUrl({demo:'1'});a.textContent='Play with local preview accounts';$('preview').append(a);
 }
@@ -51,12 +66,13 @@ async function render(page=currentPage){
   if(!content.firstElementChild)loading(true);
   content.inert=true;
   content.setAttribute('aria-busy','true');
-  try{await renderPage(request,page);}finally{if(request===revision){loading(false);content.inert=false;}}
+  try{return await renderPage(request,page);}finally{if(request===revision){loading(false);content.inert=false;}}
 }
 async function renderPage(request,page){
   const content=$('content');
   if(params.has('gallery')){
     document.body.classList.add('in-gallery');
+    $('browseTrees').textContent='My tree';$('browseTrees').href=treeUrl();
     $('tree-loading').hidden=true;
     content.inert=false;
     await showGallery(content,()=>call('gallery'),treeUrl);
@@ -66,14 +82,14 @@ async function renderPage(request,page){
   const id=params.has('id')?params.get('id'):(ownId??=await call('mine'));
   if(request!==revision)return;
   if(!id){
-    content.innerHTML='<div class="layout"><div class="art" id="scene"></div><form><h2>Plant your tree</h2><div class="tree-style-fields"></div><p>Public trees appear in the school gallery. Choose Private to share yours by link.</p><button>Plant tree</button></form></div>';
+    content.innerHTML='<div class="layout"><div class="art" id="scene"></div><form><h2>Plant your tree</h2><div class="tree-style-fields"></div><button>Plant tree</button></form></div>';
     const form=content.querySelector('form');
     treeStyleFields(form,defaults,$('scene'));status('');
     let changed=false;
     form.onchange=()=>{changed=true;};
     $('scene').onclick=()=>{if(changed)form.requestSubmit();};
     submit(form,async values=>{
-      const id=await call('create',values);
+      const id=await call('create',{...values,visibility:'Public'});
       params.set('id',id);history.replaceState(null,'',treeUrl({id}));
       await render(1);
     });return;
@@ -110,6 +126,10 @@ async function renderPage(request,page){
     showPostcard(dialog,$('scene').querySelector('svg'),tree);
   };
   $('copy').onclick=async()=>{const url=treeUrl({id});try{await navigator.clipboard.writeText(url);status('Tree link copied.');}catch{status(url);}};
+  if(tree.owner){
+    $('copy').textContent='Share tree';
+    $('copy').onclick=()=>{dismiss=shareTree(dialog,tree,id,treeUrl({id}),call);};
+  }
   if(tree.pages>1){
     const nav=$('tree-pages');nav.hidden=false;
     nav.innerHTML='<button aria-label="Previous tree page">←</button><span></span><button aria-label="Next tree page">→</button>';
@@ -123,10 +143,8 @@ async function renderPage(request,page){
     dismiss=close;
     const card=tree.cards[index];
     const message=card.message??(tree.released?'A private Christmas note.':'Sealed until December 25. Come back on Christmas morning to open this note.');
-    const book=letter({...card,message,sealed:!tree.released});
-    book.classList.add('letter-reader');
-    book.classList.toggle('sealed-letter',!tree.released);
-    sheet.replaceChildren(book);
+    const readable=card.message!=null;
+    showEnvelope(sheet,{...card,message:readable?message:null,sealed:!tree.released},'winter-opened/'+accountKey+'/'+id+'/'+(card.key??card.name));
     dialog.setAttribute('aria-label',card.kind+' from '+card.name);
     dialog.showModal();
   }
@@ -149,7 +167,7 @@ async function renderPage(request,page){
         if(Object.keys(values).some(key=>values[key]!==tree[key])){
           preview();
           form.querySelector('p').textContent='Saving tree…';
-          try{await call('customize',{id,...values});}catch(e){form.querySelector('p').textContent=e.message;return;}
+          try{await call('customize',{id,visibility:tree.visibility,...values});}catch(e){form.querySelector('p').textContent=e.message;return;}
           Object.assign(tree,values,{name:signature});
           $('treeName').textContent=signature+'’s tree';
         }
@@ -176,12 +194,20 @@ async function renderPage(request,page){
     $('actions').prepend(compose);
     compose.onclick=()=>{status('');dismiss=workshop(dialog,tree.mine,signature,'winter-draft/'+accountKey+'/'+id,async values=>{
       await call('hang',{id,...values});
+      const origin=await sealForTree(dialog,values);
       dialog.close();
-      try{await render(tree.mine?currentPage:Number.MAX_SAFE_INTEGER);status('Your signed ornament is on the tree.');}
+      try{
+        const updated=await render(tree.mine?currentPage:Number.MAX_SAFE_INTEGER);
+        const slot=updated?.cards.findIndex(card=>card.key===accountKey);
+        await hangOnBranches(values,origin,document.querySelector('[data-card="'+slot+'"]'));
+        status('Your signed ornament is on the tree.');
+      }
       catch{status('Ornament saved. Reload to see the updated branches.');}
     });};
   }
   status('');
+  refreshInvitations();
+  return tree;
 }
 async function start(){
   const {backend,error}=await connection;
@@ -197,6 +223,13 @@ async function start(){
     signature=schoolName(email);
     accountKey=email;
     call=(action,input)=>demoCall(email,action,input);
+    addEventListener('storage',refreshInvitations);
+    addEventListener('winter-invitations',refreshInvitations);
+    await refreshInvitations();
+    const day=document.createElement('label');day.className='preview-day';
+    const switchDay=document.createElement('input');switchDay.type='checkbox';switchDay.checked=previewChristmas;
+    day.append(switchDay,'Preview Christmas Day');document.body.append(day);
+    switchDay.onchange=()=>{sessionStorage.setItem('winter-preview-christmas',switchDay.checked?'1':'0');location.reload();};
     if(!home)await render();
     return;
   }
@@ -206,6 +239,10 @@ async function start(){
   cloud.watch(async user=>{
     if(!initial){location.reload();return;} initial=false;
     $('account').textContent=user?'Sign out':'Sign in';
+    if(user?.emailVerified&&schoolName(user.email)){
+      await call('register').catch(()=>{});
+      cloud.watchInvitations(user,updateInvitations,()=>updateInvitations([]));
+    }
     if(!home){
       if(!user){loading(false);document.querySelector('#panelToggle')?.click();status('Sign in with your Lakeside school account to visit trees.');return;}
       if(!schoolName(user.email)){loading(false);status('Switch to your Lakeside school account.');return;}

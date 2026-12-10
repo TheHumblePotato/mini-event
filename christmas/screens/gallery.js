@@ -12,6 +12,8 @@ export async function showGallery(content, loadTrees, treeUrl) {
       </select></label>
     </div><p class="gallery-empty" role="status"></p><div class="tree-grid"></div>
   </section>`;
+  const notifications=document.getElementById('invitation-center');
+  if(notifications)content.querySelector('h1').after(notifications);
   content.querySelector('#back-tree').href = treeUrl();
   const tools = content.querySelector('.gallery-tools');
   const search = tools.querySelector('input'), order = tools.querySelector('select');
@@ -26,18 +28,25 @@ export async function showGallery(content, loadTrees, treeUrl) {
     return;
   }
   tools.hidden = false;
+  empty.textContent = '';
   const cards = trees.map(tree => {
     const link = document.createElement('a');
     link.href = treeUrl({id:tree.id});
     link.innerHTML = '<div class="thumbnail" inert aria-hidden="true">' + scene({...tree, weather:'Clear'}, true) + '</div><h2></h2><p></p>';
     link.querySelector('h2').textContent = tree.name + '’s tree';
     link.querySelector('p').textContent = tree.count + (tree.count === 1 ? ' ornament' : ' ornaments');
+    if(tree.suggested){
+      link.classList.add('suggested-tree');
+      const invitation=document.createElement('span');invitation.className='tree-invitation';
+      invitation.textContent=tree.visibility==='Private'?'Invited you · Private tree':'Invited you to decorate';
+      link.prepend(invitation);
+    }
     return {tree, link};
   });
   function sort() {
     cards.sort(({tree:a}, {tree:b}) => {
       const count = order.value === 'most' ? b.count - a.count : order.value === 'fewest' ? a.count - b.count : 0;
-      return count || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+      return Number(!!b.suggested)-Number(!!a.suggested) || count || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
     });
     const sorted = document.createDocumentFragment();
     for (const {link} of cards) sorted.append(link);

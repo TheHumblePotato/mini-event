@@ -39,7 +39,25 @@ match /winterEvents/christmas2026 {
   match /calendar/reveal {
     allow get: if school() && released();
   }
-  match /members/{uid} {
+
+      match /people/{uid} {
+        allow read: if school();
+        allow create, update: if school() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name']) && signature(request.resource.data.name);
+      }
+      match /invitations/{recipient}/trees/{id} {
+        allow list: if school() && recipient == request.auth.uid;
+        allow get: if school() && (recipient == request.auth.uid || get(treePath(id)).data.owner == request.auth.uid);
+        allow create: if school() && recipient != request.auth.uid
+          && validTreeId(id) && get(treePath(id)).data.owner == request.auth.uid
+          && exists(/databases/$(database)/documents/winterEvents/christmas2026/people/$(recipient))
+          && request.resource.data.keys().hasOnly(['from','name','created'])
+          && request.resource.data.from == request.auth.uid && signature(request.resource.data.name)
+          && request.resource.data.created == request.time;
+        allow delete: if school() && recipient == request.auth.uid;
+      }
+
+      match /members/{uid} {
     allow get: if school() && request.auth.uid == uid;
     allow create: if school() && request.auth.uid == uid
       && request.resource.data.keys().hasOnly(['tree'])

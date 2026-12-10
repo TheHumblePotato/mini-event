@@ -1,7 +1,7 @@
 import {options} from '../data/model.js';
 import {scene} from '../scene/art.js';
 
-const fields = {species:'Tree species', setting:'Landscape', weather:'Weather', star:'Topper', visibility:'Tree visibility'};
+const fields = {species:'Tree species', setting:'Landscape', weather:'Weather', star:'Topper'};
 
 export function treeStyleFields(form, tree, stage) {
   const controls = form.querySelector('.tree-style-fields');

@@ -7,6 +7,10 @@ const app=initializeApp({apiKey:'AIzaSyARY96nrH2Aio8rOiLkewSXtTS40TZLrAw',authDo
 const auth=getAuth(app), db=firestore.getFirestore(app), provider=new GoogleAuthProvider();
 provider.setCustomParameters({hd:'lakesideschool.org',prompt:'select_account'});
 export const watch=fn=>onAuthStateChanged(auth,fn);
+export const watchInvitations=(user,next,error)=>firestore.onSnapshot(
+  firestore.collection(db,'winterEvents','christmas2026','invitations',user.uid,'trees'),
+  snapshot=>next(snapshot.docs.map(item=>({id:item.id,...item.data()}))),error
+);
 export const toggle=()=>auth.currentUser ? signOut(auth) : signInWithPopup(auth,provider);
 const run=createTreeStore(db,firestore);
 export async function call(action,input={}){

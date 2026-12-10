@@ -17,10 +17,15 @@ export function workshop(dialog,card,name,draftKey,onSave){
   const titles=['Pick a keepsake','Write your Christmas note','Hang your ornament'];
   let step=saved?.step===1||saved?.step===2?saved.step:0,saving=false;
   let draftTimer;
+  function saveState(message){
+    const indicator=sheet.querySelector('.draft-status');
+    if(indicator)indicator.textContent=message;
+  }
   function keepDraft(){
     const entry={step,...Object.fromEntries(fields.map(key=>[key,draft[key]]))};
     tabDrafts.set(draftKey,entry);
-    try{sessionStorage.setItem(draftKey,JSON.stringify(entry));}catch{}
+    try{sessionStorage.setItem(draftKey,JSON.stringify(entry));saveState('Draft saved');}
+    catch{saveState('Draft kept until you leave this page');}
   }
   function clearDraft(){
     clearTimeout(draftTimer);
@@ -36,6 +41,8 @@ export function workshop(dialog,card,name,draftKey,onSave){
       return;
     }
     saving=true;
+    clearTimeout(draftTimer);
+    saveState('Saving ornament…');
     const form=sheet.querySelector('form'),notice=form.querySelector('[role=status]');
     form.inert=true;notice.textContent='Saving ornament…';
     try{await onSave(draft);clearDraft();}
@@ -43,12 +50,17 @@ export function workshop(dialog,card,name,draftKey,onSave){
     finally{saving=false;form.inert=false;}
   }
   function draw(){
-    sheet.innerHTML='<form class="workshop"><small></small><h2 tabindex="-1"></h2><div class="workbench"></div><div class="tools"></div><p role="status"></p><footer></footer></form>';
+    sheet.innerHTML='<form class="workshop"><small></small><h2 tabindex="-1"></h2><div class="workbench"></div><div class="tools"></div><p role="status"></p><footer><span class="draft-status" role="status"></span></footer></form>';
     const form=sheet.firstChild, tools=form.querySelector('.tools'), footer=form.querySelector('footer');
     form.addEventListener('input',()=>{
+      saveState('Saving draft…');
       clearTimeout(draftTimer);
       draftTimer=setTimeout(keepDraft,250);
     });
+    form.addEventListener('click',event=>{
+      if(event.target.closest('.page-turns button')){clearTimeout(draftTimer);draftTimer=setTimeout(keepDraft,250);}
+    });
+    if(saved)saveState('Draft restored');
     form.querySelector('small').textContent='Ornament workshop   /   '+(step+1)+' of 3';
     form.querySelector('h2').textContent=titles[step];
     function sample(){

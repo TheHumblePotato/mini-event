@@ -135,3 +135,28 @@ test('larch and stone pine keep all twelve hanging points on their illustrated b
     assert.deepEqual(placements.map(([,x,y])=>[Number(x)-200,Number(y)-12]),branches);
   }
 });
+test('Christmas preview reveals recipient notes while preserving private messages for other visitors',()=>{
+  const local=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const session=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  const clock=Date.now,storage=new Map(),flags=new Map();
+  try{
+    Date.now=()=>Date.parse('2026-12-10T12:00:00Z');
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem:k=>flags.get(k)}});
+    const [owner,sender,visitor]=accounts.map(a=>a.email);
+    const id=demoCall(owner,'create',{species:'Fir',setting:'Courtyard',weather:'Clear',star:'None',visibility:'Public'});
+    demoCall(sender,'hang',{id,kind:'Bell',color:'Gold',paper:'Parchment',visibility:'Private',message:'Recipient only'});
+    assert.equal(demoCall(owner,'view',{id}).cards[0].message,null);
+    flags.set('winter-preview-christmas','1');
+    assert.equal(demoCall(owner,'view',{id}).cards[0].message,'Recipient only');
+    assert.equal(demoCall(visitor,'view',{id}).cards[0].message,null);
+    assert.equal(demoCall(sender,'view',{id}).mine.message,'Recipient only');
+    flags.delete('winter-preview-christmas');
+    assert.equal(demoCall(owner,'view',{id}).cards[0].message,null);
+    assert.equal(Date.now(),Date.parse('2026-12-10T12:00:00Z'));
+  }finally{
+    Date.now=clock;
+    if(local)Object.defineProperty(globalThis,'localStorage',local);else delete globalThis.localStorage;
+    if(session)Object.defineProperty(globalThis,'sessionStorage',session);else delete globalThis.sessionStorage;
+  }
+});

@@ -12,7 +12,8 @@ function framedScene(live) {
   art.querySelectorAll(selector).forEach((copy, index) => {
     const node = originals[index];
     const style = getComputedStyle(node);
-    for (const property of ['opacity','display','filter']) copy.style.setProperty(property, style.getPropertyValue(property));
+    for (const property of ['opacity','display']) copy.style.setProperty(property, style.getPropertyValue(property));
+    if(node.getAttribute('filter'))copy.setAttribute('filter',node.getAttribute('filter'));
     if (node.matches('.sky, .moon, .powder, .ink-shadow')) {
       for (const property of ['fill','stroke','stroke-width']) copy.style.setProperty(property, style.getPropertyValue(property));
     }
@@ -31,38 +32,21 @@ function framedScene(live) {
   return new Blob([new XMLSerializer().serializeToString(art)], {type:'image/svg+xml;charset=utf-8'});
 }
 
-function postmark(ctx) {
-  ctx.save();
-  ctx.translate(1328, 882);
-  ctx.rotate(-0.09);
-  ctx.fillStyle = '#e4e9d9';
-  ctx.strokeStyle = '#436a60';
-  ctx.lineWidth = 3;
-  ctx.fillRect(-65, -61, 130, 122);
-  ctx.setLineDash([5,5]);
-  ctx.strokeRect(-62, -58, 124, 116);
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  for (let arm = 0; arm < 6; arm++) {
-    ctx.moveTo(0, 0); ctx.lineTo(0, -31);
-    ctx.moveTo(-9, -20); ctx.lineTo(0, -12); ctx.lineTo(9, -20);
-    ctx.rotate(Math.PI / 3);
+function winterSprig(ctx){
+  ctx.save();ctx.translate(1310,891);ctx.rotate(-.3);
+  ctx.strokeStyle='#516e57';ctx.lineWidth=1.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-64,22);ctx.bezierCurveTo(-18,7,18,-13,65,-33);ctx.stroke();
+  for(let i=0;i<15;i++){
+    const x=-48+i*7,y=11-i*3;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-7,y-14,x-18,y-22);
+    ctx.moveTo(x+1,y);ctx.quadraticCurveTo(x+6,y+8,x+21,y+10);ctx.stroke();
+    ctx.strokeStyle=i%3?'#668365':'#8b9c75';
   }
-  ctx.stroke();
-  ctx.fillStyle = '#436a60';
-  ctx.font = '14px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('WINTER POST', 0, 45);
+  ctx.fillStyle='#a65147';
+  for(const [x,y] of [[-22,9],[-10,14],[-12,0]]){ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#e8c9a1';
+  for(const [x,y] of [[-23,7],[-11,12],[-13,-2]]){ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fill();}
   ctx.restore();
-  ctx.strokeStyle = '#8d5349';
-  ctx.lineWidth = 2;
-  for (let row = 0; row < 3; row++) {
-    const y = 880 + row * 9;
-    ctx.beginPath(); ctx.moveTo(1182,y);
-    ctx.bezierCurveTo(1207,y-13,1229,y+13,1250,y);
-    ctx.quadraticCurveTo(1274,y-10,1296,y);
-    ctx.stroke();
-  }
 }
 
 async function postcardImage(live, tree) {
@@ -88,13 +72,12 @@ async function postcardImage(live, tree) {
     }
     ctx.fillStyle = '#795346';
     ctx.font = '22px Georgia, serif';
-    ctx.fillText('LAKESIDE   /   CHRISTMAS 2026', 68, 844);
+    ctx.fillText('Christmas 2026', 68, 850);
     ctx.fillStyle = '#24493e';
     ctx.font = '56px Georgia, serif';
-    ctx.fillText(tree.name + '’s tree', 65, 911, 1050);
-    ctx.font = 'italic 24px Georgia, serif';
-    ctx.fillText(tree.setting + (tree.pages > 1 ? '  ·  Tree ' + tree.page : ''), 68, 949);
-    postmark(ctx);
+    ctx.fillText(tree.name + '’s Tree', 65, 923, 1050);
+    winterSprig(ctx);
+    ctx.strokeStyle='#c4b493';ctx.lineWidth=.7;ctx.strokeRect(36.5,36.5,1427,927);
     return await new Promise((resolve, reject) => canvas.toBlob(
       blob => blob ? resolve(blob) : reject(Error('Could not create the postcard.')), 'image/png'
     ));
@@ -116,7 +99,7 @@ export async function showPostcard(dialog, live, tree) {
     dialog.addEventListener('close', () => URL.revokeObjectURL(url), {once:true});
     const preview = new Image();
     preview.src = url;
-    preview.alt = tree.name + '’s winter postcard from ' + tree.setting;
+    preview.alt = 'Christmas 2026 · ' + tree.name + '’s Tree';
     const download = document.createElement('a');
     download.href = url;
     download.download = tree.name.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'') + '-christmas-tree-' + tree.page + '.png';

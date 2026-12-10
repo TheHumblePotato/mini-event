@@ -31,7 +31,7 @@ export function view(tree, entries, uid, now = Date.now()) {
   const released = now >= Date.parse('2026-12-25T08:00:00Z');
   const {owner:unused,...scene} = tree;
   return {...scene,owner,released,mine:entries.find(([author]) => author === uid)?.[1] || null,
-    cards:entries.map(([,card]) => ({branch:card.branch??'Anywhere',kind:card.kind,color:card.color,paper:card.paper??'Parchment',name:card.name,
+    cards:entries.map(([author,card]) => ({key:author,branch:card.branch??'Anywhere',kind:card.kind,color:card.color,paper:card.paper??'Parchment',name:card.name,
       message: released && (owner || card.visibility === 'Public') ? card.message : null}))};
 }
 
