@@ -12,9 +12,23 @@ export async function animate(node,frames,options){
 }
 export function envelope(card){
   const wrap=document.createElement('div');wrap.className='envelope-wrap';
-  wrap.innerHTML='<div class="envelope-paper" aria-hidden="true"><span>CHRISTMAS POST</span><i></i><i></i><i></i></div><div class="envelope-body" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div><button class="wax-seal" aria-label="Break the seal and open your letter"><span>✦</span></button><p class="envelope-caption"></p>';
+  wrap.innerHTML='<div class="envelope-back" aria-hidden="true"></div><div class="envelope-paper" aria-hidden="true"><span>CHRISTMAS POST</span><i></i><i></i><i></i></div><div class="envelope-body" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div><button class="wax-seal" aria-label="Break the seal and open your letter"><span>✦</span></button><p class="envelope-caption"></p>';
   wrap.style.setProperty('--seal-color',card.color==='Ice blue'?'#688c9d':'#a44740');
   return wrap;
+}
+async function foldFlap(packet,open){
+  const flap=packet.querySelector('.envelope-flap');
+  const start=open?0:-172,end=open?-172:0;
+  const rotate=angle=>({transform:'rotateX('+angle+'deg)'});
+  await animate(flap,[rotate(start),rotate(-90)],{duration:140,easing:'ease-in',fill:'forwards'});
+  // The flap crosses the pocket's plane edge-on, then falls behind the note.
+  packet.classList.toggle('unsealed',open);
+  await animate(flap,[rotate(-90),rotate(end)],{duration:180,easing:'ease-out',fill:'forwards'});
+}
+function clearMouth(packet){
+  const paper=bounds(packet.querySelector('.envelope-paper'));
+  const lip=bounds(packet.querySelector('.envelope-body')).top;
+  return 'translateY('+-(paper.bottom-lip+5)+'px)';
 }
 const opened=new Set();
 export function showEnvelope(sheet,card,key){
@@ -36,27 +50,32 @@ export function showEnvelope(sheet,card,key){
   seal.onclick=async()=>{
     if(opening)return;opening=true;seal.disabled=true;
     await animate(seal,[{transform:'translate(-50%,-50%) rotate(0) scale(1)',opacity:1},{transform:'translate(calc(-50% + 16px),calc(-50% + 28px)) rotate(18deg) scale(.86)',opacity:0}],{duration:270,fill:'forwards'});
-    if(!packet.isConnected)return;
-    const flap=packet.querySelector('.envelope-flap'),paper=packet.querySelector('.envelope-paper');
+    if(!packet.isConnected||!sheet.closest('dialog')?.open)return;
+    const paper=packet.querySelector('.envelope-paper'),lift=clearMouth(packet);
     await Promise.all([
-      animate(flap,[{transform:'rotateX(0deg)'},{transform:'rotateX(-172deg)'}],{duration:380,fill:'forwards'}),
-      animate(paper,[{transform:'translateY(0)'},{transform:'translateY(-76px)'}],{duration:390,delay:125,fill:'forwards'})
+      foldFlap(packet,true),
+      animate(paper,[{transform:'translateY(0)'},{transform:lift}],{duration:440,delay:155,fill:'forwards'}),
+      animate(caption,[{opacity:1},{opacity:0}],{duration:230,fill:'forwards'})
     ]);
-    if(!packet.isConnected)return;
+    if(!packet.isConnected||!sheet.closest('dialog')?.open)return;
     opened.add(key);
     try{localStorage.setItem(key,'opened');}catch{}
     const start=bounds(paper),oldPacket=bounds(packet),book=showLetter();
     if(reduced())return;
-    const ghost=packet;
+    const ghost=packet.cloneNode(true);
     ghost.classList.add('envelope-transition');
     ghost.setAttribute('aria-hidden','true');ghost.inert=true;
     ghost.style.cssText+=';left:'+oldPacket.left+'px;top:'+oldPacket.top+'px;width:'+oldPacket.width+'px;height:'+oldPacket.height+'px';
     ghost.querySelector('.envelope-paper').hidden=true;
+    ghost.querySelector('.envelope-flap').style.transform='rotateX(-172deg)';
+    ghost.querySelector('.wax-seal').hidden=true;
+    ghost.querySelector('.envelope-caption').hidden=true;
     sheet.append(ghost);
     const page=book.querySelector('.stationery');
     await Promise.all([
-      animate(ghost,[{opacity:1},{opacity:0,transform:'translateY(22px)'}],{duration:310,fill:'forwards'}),
-      animate(page,[{transform:fromBounds(start,bounds(page)),opacity:.74},{transform:'none',opacity:1}],{duration:420})
+      animate(ghost,[{opacity:1},{opacity:0,transform:'translateY(22px)'}],{duration:320,fill:'forwards'}),
+      animate(page,[{transform:fromBounds(start,bounds(page))},{transform:'none'}],{duration:430}),
+      animate(book.querySelector('.page-turns'),[{opacity:0},{opacity:1}],{duration:200,delay:235,fill:'both'})
     ]);
     ghost.remove();
   };
@@ -76,21 +95,21 @@ export async function sealForTree(dialog,card){
   sheet.replaceChildren(stage);
   const paper=packet.querySelector('.envelope-paper'),flap=packet.querySelector('.envelope-flap'),seal=packet.querySelector('.wax-seal');
   flap.style.transform='rotateX(-172deg)';seal.style.opacity='0';
-  const start=bounds(paper);
+  const start=bounds(paper),lift=clearMouth(packet);
   const shell=document.createElement('div');shell.className='posting-shell';
   shell.inert=true;shell.setAttribute('aria-hidden','true');
   shell.style.cssText='left:'+oldShell.left+'px;top:'+oldShell.top+'px;width:'+oldShell.width+'px;height:'+oldShell.height+'px';
   if(previous)shell.append(previous);
+  if(previousPaper)previousPaper.style.visibility='hidden';
   sheet.append(shell);
   shell.scrollTop=scroll;
   await Promise.all([
     animate(shell,[{opacity:1},{opacity:0,transform:'scale(.94)'}],{duration:290,fill:'forwards'}),
-    animate(paper,[{transform:oldPaper?.width?fromBounds(oldPaper,start):'translateY(-60px)',zIndex:3},{transform:'translateY(-62px)',zIndex:3,offset:.47},{transform:'translateY(0)',zIndex:1}],{duration:530,fill:'forwards'}),
-    animate(packet.querySelector('.envelope-body'),[{opacity:0},{opacity:1}],{duration:340,fill:'both'})
+    animate(paper,[{transform:oldPaper?.width?fromBounds(oldPaper,start):lift},{transform:lift,offset:.48},{transform:'translateY(0)'}],{duration:560,fill:'forwards'}),
+    animate(packet.querySelector('.envelope-body'),[{opacity:0},{opacity:1}],{duration:260,delay:170,fill:'both'})
   ]);
   shell.remove();
-  packet.classList.remove('unsealed');
-  await animate(flap,[{transform:'rotateX(-172deg)'},{transform:'rotateX(0deg)'}],{duration:310,fill:'forwards'});
+  await foldFlap(packet,false);
   await animate(seal,[{opacity:0,transform:'translate(-50%,-50%) scale(1.5)'},{opacity:1,transform:'translate(-50%,-50%) scale(.94)',offset:.8},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:260,fill:'forwards'});
   caption.textContent='Tucking it into your ornament';
   await Promise.all([
