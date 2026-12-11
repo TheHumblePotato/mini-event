@@ -1,3 +1,4 @@
+import {christmasSky,christmasLanterns} from './christmas-night.js';
 import {curatedOrnaments} from './curated-ornaments.js';
 import {options} from '../data/model.js';
 import {christmasKeepsakes} from './christmas-keepsakes.js';
@@ -84,8 +85,8 @@ export function scene(tree, animatedWeather=false) {
   const star=treeTopper(tree.star,tree.species);
   const {distance,middle,ground}=panorama(tree.setting,tree.weather);
   return `<svg data-setting="${tree.setting}" data-weather="${tree.weather}" role="${animatedWeather?'group':'img'}" aria-label="Decorated winter tree" viewBox="-90 0 580 310">
-    <g class="horizon">${distance}</g><g class="village">${middle}</g>
-    <g class="ground-plane"><g class="near-ground">${ground}<path class="ink-shadow" fill="#c1d0c5" d="m139 280 27-5 33-2 25 2 29 1 12 2-32 1-16 3-36-1-27 1z"/><path fill="#a5bbaf" d="m178 279 12-3 18-1 17 3-22 2z"/></g>
+    <g class="horizon">${distance}${christmasSky}</g><g class="village">${middle}</g>
+    <g class="ground-plane"><g class="near-ground">${ground}${christmasLanterns}<path class="ink-shadow" fill="#c1d0c5" d="m139 280 27-5 33-2 25 2 29 1 12 2-32 1-16 3-36-1-27 1z"/><path fill="#a5bbaf" d="m178 279 12-3 18-1 17 3-22 2z"/></g>
       <g class="crown"><g class="boughs">${foliage(tree.species)}</g>${star}${ornaments}</g></g>
     <g class="snow" pointer-events="none">${flakes}</g></svg>`;
 }

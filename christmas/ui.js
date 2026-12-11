@@ -172,6 +172,7 @@ async function renderPage(request,page){
           $('treeName').textContent=signature+'’s tree';
         }
         dialog.close();
+        status('Tree style saved.');
       });
     };
   }
@@ -195,14 +196,13 @@ async function renderPage(request,page){
     compose.onclick=()=>{status('');dismiss=workshop(dialog,tree.mine,signature,'winter-draft/'+accountKey+'/'+id,async values=>{
       await call('hang',{id,...values});
       const origin=await sealForTree(dialog,values);
-      dialog.close();
       try{
         const updated=await render(tree.mine?currentPage:Number.MAX_SAFE_INTEGER);
         const slot=updated?.cards.findIndex(card=>card.key===accountKey);
         await hangOnBranches(values,origin,document.querySelector('[data-card="'+slot+'"]'));
         status('Your signed ornament is on the tree.');
       }
-      catch{status('Ornament saved. Reload to see the updated branches.');}
+      catch{dialog.close();status('Ornament saved. Reload to see the updated branches.');}
     });};
   }
   status('');

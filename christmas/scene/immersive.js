@@ -120,8 +120,10 @@ function fit(){
   }
 }
 new MutationObserver(()=>{
-  if((document.getElementById('scene')?.firstElementChild??null)!==fittedScene)fit();
-}).observe(document.querySelector('#content'),{childList:true,subtree:true});
+  const active=document.getElementById('scene')?.firstElementChild??null;
+  if(active!==fittedScene)fit();
+  else if(active)air.set(active.dataset.weather);
+}).observe(document.querySelector('#content'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-weather']});
 window.addEventListener('resize',fit);fit();
 motion.addEventListener('change',()=>{
   if(!motion.matches)return;

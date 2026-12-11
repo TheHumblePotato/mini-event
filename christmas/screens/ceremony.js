@@ -2,6 +2,10 @@ import {ornamentIcon} from '../scene/art.js';
 import {letter} from './letter.js';
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bounds(node){return node?.getBoundingClientRect();}
+function fromBounds(from,to){
+  return 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')';
+}
 export async function animate(node,frames,options){
   if(reduced()||!node?.isConnected)return;
   await node.animate(frames,{easing:'cubic-bezier(.22,.7,.25,1)',...options}).finished.catch(()=>{});
@@ -33,51 +37,90 @@ export function showEnvelope(sheet,card,key){
     if(opening)return;opening=true;seal.disabled=true;
     await animate(seal,[{transform:'translate(-50%,-50%) rotate(0) scale(1)',opacity:1},{transform:'translate(calc(-50% + 16px),calc(-50% + 28px)) rotate(18deg) scale(.86)',opacity:0}],{duration:270,fill:'forwards'});
     if(!packet.isConnected)return;
-    packet.classList.add('unsealed');
-    await animate(packet.querySelector('.envelope-flap'),[{transform:'rotateX(0deg)'},{transform:'rotateX(-172deg)'}],{duration:430,fill:'forwards'});
-    await animate(packet.querySelector('.envelope-paper'),[{transform:'translateY(0)'},{transform:'translateY(-85px)'}],{duration:440,fill:'forwards'});
+    const flap=packet.querySelector('.envelope-flap'),paper=packet.querySelector('.envelope-paper');
+    await Promise.all([
+      animate(flap,[{transform:'rotateX(0deg)'},{transform:'rotateX(-172deg)'}],{duration:380,fill:'forwards'}),
+      animate(paper,[{transform:'translateY(0)'},{transform:'translateY(-76px)'}],{duration:390,delay:125,fill:'forwards'})
+    ]);
     if(!packet.isConnected)return;
     opened.add(key);
     try{localStorage.setItem(key,'opened');}catch{}
-    const book=showLetter();
-    await animate(book,[{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:300});
+    const start=bounds(paper),oldPacket=bounds(packet),book=showLetter();
+    if(reduced())return;
+    const ghost=packet;
+    ghost.classList.add('envelope-transition');
+    ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+    ghost.style.cssText+=';left:'+oldPacket.left+'px;top:'+oldPacket.top+'px;width:'+oldPacket.width+'px;height:'+oldPacket.height+'px';
+    ghost.querySelector('.envelope-paper').hidden=true;
+    sheet.append(ghost);
+    const page=book.querySelector('.stationery');
+    await Promise.all([
+      animate(ghost,[{opacity:1},{opacity:0,transform:'translateY(22px)'}],{duration:310,fill:'forwards'}),
+      animate(page,[{transform:fromBounds(start,bounds(page)),opacity:.74},{transform:'none',opacity:1}],{duration:420})
+    ]);
+    ghost.remove();
   };
 }
 export async function sealForTree(dialog,card){
   if(reduced())return null;
   const sheet=dialog.querySelector('#sheet'),stage=document.createElement('div');
+  const previous=sheet.firstElementChild,previousPaper=previous?.querySelector('.stationery');
+  const oldPaper=bounds(previousPaper),oldShell=bounds(dialog);
+  const scroll=dialog.scrollTop;
   stage.className='posting-scene';
   const packet=envelope(card);packet.classList.add('unsealed','posting-envelope');
   packet.querySelector('button').disabled=true;
-  packet.querySelector('p').textContent='Sealing your Christmas note';
+  const caption=packet.querySelector('p');caption.textContent='Sealing your Christmas note';
   stage.append(packet);
   const charm=document.createElement('div');charm.className='posting-charm';charm.innerHTML=ornamentIcon(card.kind,card.color);stage.append(charm);
   sheet.replaceChildren(stage);
   const paper=packet.querySelector('.envelope-paper'),flap=packet.querySelector('.envelope-flap'),seal=packet.querySelector('.wax-seal');
-  paper.style.transform='translateY(-55px)';flap.style.transform='rotateX(-172deg)';seal.style.opacity='0';
-  await animate(paper,[{transform:'translateY(-55px)'},{transform:'translateY(0)'}],{duration:380,fill:'forwards'});
-  await animate(flap,[{transform:'rotateX(-172deg)'},{transform:'rotateX(0deg)'}],{duration:350,fill:'forwards'});
+  flap.style.transform='rotateX(-172deg)';seal.style.opacity='0';
+  const start=bounds(paper);
+  const shell=document.createElement('div');shell.className='posting-shell';
+  shell.inert=true;shell.setAttribute('aria-hidden','true');
+  shell.style.cssText='left:'+oldShell.left+'px;top:'+oldShell.top+'px;width:'+oldShell.width+'px;height:'+oldShell.height+'px';
+  if(previous)shell.append(previous);
+  sheet.append(shell);
+  shell.scrollTop=scroll;
+  await Promise.all([
+    animate(shell,[{opacity:1},{opacity:0,transform:'scale(.94)'}],{duration:290,fill:'forwards'}),
+    animate(paper,[{transform:oldPaper?.width?fromBounds(oldPaper,start):'translateY(-60px)',zIndex:3},{transform:'translateY(-62px)',zIndex:3,offset:.47},{transform:'translateY(0)',zIndex:1}],{duration:530,fill:'forwards'}),
+    animate(packet.querySelector('.envelope-body'),[{opacity:0},{opacity:1}],{duration:340,fill:'both'})
+  ]);
+  shell.remove();
+  packet.classList.remove('unsealed');
+  await animate(flap,[{transform:'rotateX(-172deg)'},{transform:'rotateX(0deg)'}],{duration:310,fill:'forwards'});
   await animate(seal,[{opacity:0,transform:'translate(-50%,-50%) scale(1.5)'},{opacity:1,transform:'translate(-50%,-50%) scale(.94)',offset:.8},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:260,fill:'forwards'});
-  packet.querySelector('p').textContent='Tucking it into your ornament';
+  caption.textContent='Tucking it into your ornament';
   await Promise.all([
     animate(packet,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'translateY(24px) scale(.12)'}],{duration:400,fill:'forwards'}),
     animate(charm,[{opacity:0,transform:'translate(-50%,20px) scale(.65)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:440,delay:120,fill:'forwards'})
   ]);
   const rect=charm.getBoundingClientRect();
-  return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+  return rect;
 }
 export async function hangOnBranches(card,origin,target){
   if(!target)return;
   if(reduced()||!origin)return;
   const rect=target.getBoundingClientRect(),size=Math.max(28,rect.width);
   const flying=document.createElement('div');flying.className='delivery-flight';flying.innerHTML=ornamentIcon(card.kind,card.color);
+  const veil=document.createElement('div');veil.className='delivery-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+  animate(veil,[{opacity:1},{opacity:0}],{duration:460,fill:'forwards'}).finally(()=>veil.remove());
   flying.style.width=size+'px';flying.style.height=size+'px';document.body.append(flying);
   target.style.opacity='0';
   try{
     const x=rect.left+rect.width/2-size/2,y=rect.top+rect.height/2-size/2;
-    await animate(flying,[{transform:'translate('+(origin.x-size/2)+'px,'+(origin.y-size/2)+'px) scale(2)',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(1)',opacity:1}],{duration:720,fill:'forwards'});
+    const startX=origin.left+origin.width/2-size/2,startY=origin.top+origin.height/2-size/2;
+    const scale=origin.width/size;
+    const middleX=(startX+x)/2+Math.min(42,innerWidth*.07),middleY=(startY+y)/2-28;
+    await animate(flying,[
+      {transform:'translate('+startX+'px,'+startY+'px) scale('+scale+')'},
+      {transform:'translate('+middleX+'px,'+middleY+'px) rotate(7deg) scale('+((scale+1)/2)+')',offset:.54},
+      {transform:'translate('+x+'px,'+y+'px) rotate(-5deg) scale(1)'}
+    ],{duration:730,fill:'both'});
   }finally{target.style.removeProperty('opacity');flying.remove();}
-  await animate(target.querySelector('.charm'),[{rotate:'-9deg'},{rotate:'5deg',offset:.42},{rotate:'-2deg',offset:.72},{rotate:'0deg'}],{duration:700});
+  await animate(target.querySelector('.charm'),[{rotate:'-5deg'},{rotate:'3deg',offset:.42},{rotate:'-1deg',offset:.72},{rotate:'0deg'}],{duration:560});
 }
 export function cursorSparkles(){
   let last=0,previous=null,count=0;

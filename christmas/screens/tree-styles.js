@@ -1,5 +1,6 @@
 import {options} from '../data/model.js';
 import {scene} from '../scene/art.js';
+import {animate} from './ceremony.js';
 
 const fields = {species:'Tree species', setting:'Landscape', weather:'Weather', star:'Topper'};
 
@@ -20,7 +21,32 @@ export function treeStyleFields(form, tree, stage) {
   function preview() {
     const values = Object.fromEntries(new FormData(form));
     if (displayed && appearance.every(key => displayed[key] === values[key])) return;
-    stage.innerHTML = scene({...tree, ...values}, true);
+    const current=stage.firstElementChild;
+    if(!current){
+      stage.innerHTML=scene({...tree,...values},true);
+    }else{
+      const template=document.createElement('template');
+      template.innerHTML=scene({...tree,...values},true);
+      const next=template.content.firstElementChild;
+      if(displayed.setting!==values.setting||displayed.weather!==values.weather){
+        for(const layer of ['.horizon','.village','.near-ground']){
+          current.querySelector(layer).replaceChildren(...next.querySelector(layer).childNodes);
+        }
+      }
+      if(displayed.species!==values.species){
+        current.querySelector('.crown').replaceChildren(...next.querySelector('.crown').childNodes);
+        animate(current.querySelector('.boughs'),[{opacity:.82},{opacity:1}],{duration:230});
+      }else if(displayed.star!==values.star){
+        current.querySelector('.tree-topper')?.remove();
+        const topper=next.querySelector('.tree-topper');
+        if(topper){
+          current.querySelector('.boughs').after(topper);
+          animate(topper,[{opacity:.35,translate:'0 -1.5px'},{opacity:1,translate:'0 0'}],{duration:230});
+        }
+      }
+      current.dataset.setting=values.setting;
+      current.dataset.weather=values.weather;
+    }
     displayed = values;
   }
   controls.addEventListener('change', preview);

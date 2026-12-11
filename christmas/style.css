@@ -404,9 +404,9 @@ dialog:has(.letter-reader){padding-top:3rem}
 .preview-day{position:fixed;z-index:7;right:.7rem;bottom:.5rem;display:flex;align-items:center;gap:.4rem;padding:.4rem .65rem;background:var(--paper);color:var(--ink);border:1px dashed var(--edge);border-radius:.4rem;font:.75rem/1.3 sans-serif}
 .preview-day input{accent-color:#527b66}
 .draft-status{margin-right:auto;align-self:center;font:.77rem/1.35 sans-serif;color:var(--ink);opacity:.8;max-width:13rem}
-dialog:has(.envelope-wrap),dialog:has(.posting-scene){width:min(92vw,36rem);padding:3rem 1.4rem 2.4rem;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
-dialog:has(.envelope-wrap)::backdrop,dialog:has(.posting-scene)::backdrop{background:#0c2229a6;backdrop-filter:blur(3px)}
-dialog:has(.envelope-wrap)>.close,dialog:has(.posting-scene)>.close{position:absolute;right:1rem;top:0;border:1px solid #e6e4cd66;border-radius:50%;width:2.75rem;height:2.75rem;padding:0;background:#213e38d9;color:#fff4da}
+dialog:has(.envelope-wrap:not(.envelope-transition)),dialog:has(.posting-scene){width:min(92vw,36rem);padding:3rem 1.4rem 2.4rem;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+dialog:has(.envelope-wrap:not(.envelope-transition))::backdrop,dialog:has(.posting-scene)::backdrop{background:#0c2229a6;backdrop-filter:blur(3px)}
+dialog:has(.envelope-wrap:not(.envelope-transition))>.close,dialog:has(.posting-scene)>.close{position:absolute;right:1rem;top:0;border:1px solid #e6e4cd66;border-radius:50%;width:2.75rem;height:2.75rem;padding:0;background:#213e38d9;color:#fff4da}
 .envelope-wrap{position:relative;width:min(100%,26rem);aspect-ratio:1.5;margin:4rem auto 3rem;perspective:900px;isolation:isolate}
 .envelope-paper{position:absolute;z-index:1;left:7%;top:30%;width:86%;height:65%;padding:1.2rem;background:#faf2dd url(./assets/paper-grain.png);border:1px solid #c9b891;border-radius:2px;color:#8e7858;box-shadow:0 3px 6px #3a2b2425}
 .envelope-paper span{font: .7rem Georgia,serif;letter-spacing:.16em}
@@ -434,7 +434,7 @@ dialog:has(.envelope-wrap)>.close,dialog:has(.posting-scene)>.close{position:abs
  .scene-tools .public-shortcut{margin-right:auto}
  .christmas-clock{top:7rem;font-size:.73rem}
  .preview-day{bottom:.2rem;font-size:.65rem;padding:.3rem .4rem}
- dialog:has(.envelope-wrap),dialog:has(.posting-scene){width:96vw;padding:2.7rem .8rem 1.6rem}
+ dialog:has(.envelope-wrap:not(.envelope-transition)),dialog:has(.posting-scene){width:96vw;padding:2.7rem .8rem 1.6rem}
  .envelope-wrap{margin-top:3rem;margin-bottom:2.5rem}
  .wax-seal{width:3rem;height:3rem}
  .wax-seal span{width:2rem;height:2rem}
@@ -443,17 +443,15 @@ dialog:has(.envelope-wrap)>.close,dialog:has(.posting-scene)>.close{position:abs
  .draft-status{font-size:.7rem;max-width:9rem}
 }
 @media(prefers-reduced-motion:reduce){.cursor-sparkle{display:none}}
-dialog:has(.envelope-wrap):not(:has(.posting-scene))>.close{top:8.8rem}
+dialog:has(.envelope-wrap:not(.envelope-transition)):not(:has(.posting-scene))>.close{top:8.8rem}
 dialog:has(.posting-scene)>.close{visibility:hidden}
-@media(max-width:560px){dialog:has(.envelope-wrap):not(:has(.posting-scene))>.close{top:6.75rem}}
+@media(max-width:560px){dialog:has(.envelope-wrap:not(.envelope-transition)):not(:has(.posting-scene))>.close{top:6.75rem}}
 .in-gallery .scene-tools{left:auto;right:.7rem;top:.7rem}
 .in-gallery .scene-tools .public-shortcut{display:none}
 .immersive:has(.preview-day) .branch-head{bottom:3rem}
 .immersive:has(.preview-day) #tree-pages:not([hidden]){bottom:6.7rem}
 @media(prefers-reduced-motion:no-preference){
- .immersive #scene>svg{animation:scene-arrive .25s ease-out}
  .directory{animation:directory-arrive .24s ease-out}
- @keyframes scene-arrive{from{opacity:.65}to{opacity:1}}
  @keyframes directory-arrive{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 }
 dialog:has(.share-panel){width:min(94vw,36rem);max-height:92dvh;padding:1.4rem}
@@ -496,3 +494,23 @@ dialog:has(.share-panel){width:min(94vw,36rem);max-height:92dvh;padding:1.4rem}
 .in-gallery #invitation-center{position:relative;top:auto;right:auto;width:100%;margin:.75rem 0 1rem}
 .in-gallery .invitation-toggle{margin-left:0}
 .in-gallery .invitation-list{box-shadow:none}
+.christmas-clock[hidden],.home-countdown[hidden]{display:none}
+.envelope-transition{position:fixed;margin:0;max-width:none;pointer-events:none;z-index:0}
+.letter-reader .stationery,.envelope-paper{transform-origin:top left}
+.letter-reader{position:relative;z-index:1}
+.posting-scene{z-index:1}
+.posting-shell{position:fixed;z-index:0;pointer-events:none;border-radius:1rem;background:var(--paper);box-shadow:0 12px 36px #102d2938}
+.delivery-veil{position:fixed;inset:0;z-index:10;pointer-events:none;background:#0c2229a6;backdrop-filter:blur(3px)}
+.christmas-sleigh,.christmas-lanterns{display:none}
+.christmas-day :is(#scene,#heroArt) .christmas-lanterns{display:inline}
+@media(prefers-reduced-motion:no-preference){
+ .christmas-eve :is(#scene,#heroArt) .christmas-sleigh{display:inline;animation:sleigh-crossing 84s 2s linear infinite both}
+ .christmas-day :is(#scene,#heroArt) .christmas-flame{animation:lantern-breathe 4.2s var(--flicker) ease-in-out infinite alternate}
+ @keyframes lantern-breathe{0%,54%{opacity:.8}32%,100%{opacity:1}72%{opacity:.65}}
+ @keyframes sleigh-crossing{
+  0%{transform:translate(-310px,10px) rotate(-3deg)}
+  12%{transform:translate(135px,0) rotate(-3deg)}
+  28%,100%{transform:translate(740px,-15px) rotate(-1deg)}
+ }
+}
+.posting-shell{overflow:hidden;padding:clamp(.85rem,2vw,1.65rem)}
