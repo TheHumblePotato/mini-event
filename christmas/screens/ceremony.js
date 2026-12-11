@@ -2,6 +2,7 @@ import {ornamentIcon} from '../scene/art.js';
 import {letter} from './letter.js';
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const paperSlide='cubic-bezier(.4,0,.6,1)';
 function bounds(node){return node?.getBoundingClientRect();}
 function fromBounds(from,to){
   return 'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')';
@@ -27,8 +28,8 @@ async function foldFlap(packet,open){
 }
 function clearMouth(packet){
   const paper=bounds(packet.querySelector('.envelope-paper'));
-  const lip=bounds(packet.querySelector('.envelope-body')).top;
-  return 'translateY('+-(paper.bottom-lip+5)+'px)';
+  const rim=bounds(packet.querySelector('.envelope-body')).top;
+  return 'translateY('+-(paper.bottom-rim+2)+'px)';
 }
 const opened=new Set();
 export function showEnvelope(sheet,card,key){
@@ -54,7 +55,7 @@ export function showEnvelope(sheet,card,key){
     const paper=packet.querySelector('.envelope-paper'),lift=clearMouth(packet);
     await Promise.all([
       foldFlap(packet,true),
-      animate(paper,[{transform:'translateY(0)'},{transform:lift}],{duration:440,delay:155,fill:'forwards'}),
+      animate(paper,[{transform:'translateY(0)'},{transform:lift}],{duration:570,delay:155,easing:paperSlide,fill:'forwards'}),
       animate(caption,[{opacity:1},{opacity:0}],{duration:230,fill:'forwards'})
     ]);
     if(!packet.isConnected||!sheet.closest('dialog')?.open)return;
@@ -74,7 +75,7 @@ export function showEnvelope(sheet,card,key){
     const page=book.querySelector('.stationery');
     await Promise.all([
       animate(ghost,[{opacity:1},{opacity:0,transform:'translateY(22px)'}],{duration:320,fill:'forwards'}),
-      animate(page,[{transform:fromBounds(start,bounds(page))},{transform:'none'}],{duration:430}),
+      animate(page,[{transform:fromBounds(start,bounds(page))},{transform:'none'}],{duration:430,easing:paperSlide}),
       animate(book.querySelector('.page-turns'),[{opacity:0},{opacity:1}],{duration:200,delay:235,fill:'both'})
     ]);
     ghost.remove();
@@ -103,12 +104,15 @@ export async function sealForTree(dialog,card){
   if(previousPaper)previousPaper.style.visibility='hidden';
   sheet.append(shell);
   shell.scrollTop=scroll;
+  // Keep the sheet sitting at the pocket opening until the transition from
+  // the editor is finished. Only the front folds mask it during insertion.
   await Promise.all([
     animate(shell,[{opacity:1},{opacity:0,transform:'scale(.94)'}],{duration:290,fill:'forwards'}),
-    animate(paper,[{transform:oldPaper?.width?fromBounds(oldPaper,start):lift},{transform:lift,offset:.48},{transform:'translateY(0)'}],{duration:560,fill:'forwards'}),
-    animate(packet.querySelector('.envelope-body'),[{opacity:0},{opacity:1}],{duration:260,delay:170,fill:'both'})
+    animate(paper,[{transform:oldPaper?.width?fromBounds(oldPaper,start):lift},{transform:lift}],{duration:320,fill:'forwards'}),
+    animate(packet,[{opacity:0},{opacity:1}],{duration:270,fill:'both'})
   ]);
   shell.remove();
+  await animate(paper,[{transform:lift},{transform:'translateY(0)'}],{duration:520,easing:paperSlide,fill:'forwards'});
   await foldFlap(packet,false);
   await animate(seal,[{opacity:0,transform:'translate(-50%,-50%) scale(1.5)'},{opacity:1,transform:'translate(-50%,-50%) scale(.94)',offset:.8},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:260,fill:'forwards'});
   caption.textContent='Tucking it into your ornament';
