@@ -36,9 +36,10 @@ export async function showGallery(content, loadTrees, treeUrl) {
     link.innerHTML = '<div class="thumbnail" inert aria-hidden="true">' + scene({...tree, weather:'Clear'}, true) + '</div><h2></h2><p></p>';
     link.querySelector('h2').textContent = tree.name + '’s tree';
     link.querySelector('p').textContent = tree.count + (tree.count === 1 ? ' ornament' : ' ornaments');
-    if(tree.decorated){
-      const badge=document.createElement('span');badge.className='tree-decorated';
-      badge.innerHTML='<span aria-hidden="true">✓</span> Decorated';
+    if(tree.own||tree.decorated){
+      const badge=document.createElement('span');
+      badge.className=tree.own?'tree-badge tree-owned':'tree-badge tree-decorated';
+      badge.innerHTML=tree.own?'<span aria-hidden="true">✦</span> Your tree':'<span aria-hidden="true">✓</span> Decorated';
       link.append(badge);
     }
     if(tree.suggested){

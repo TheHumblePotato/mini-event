@@ -1,4 +1,5 @@
 import {winterAir} from './weather.js';
+import {demo} from '../data/session.js';
 
 const body=document.body;
 const menu=document.createElement('aside');
@@ -12,6 +13,7 @@ mast.append(main.querySelector('.season'),main.querySelector('h1'));
 const destinations=main.querySelector('nav');
 const homeLink=document.querySelector('body > header a');
 homeLink.textContent='Event home';destinations.prepend(homeLink);
+if(demo)homeLink.href='../index.html?demo=1';
 const controls=document.querySelector('body > header');controls.className='menu-settings';
 menu.append(mast,destinations,controls,document.querySelector('#preview'));
 body.append(menu);

@@ -3,6 +3,7 @@ import {scene} from './scene/art.js';
 import {schoolName} from './data/model.js';
 import {treeStyleFields} from './screens/tree-styles.js';
 import {showGallery} from './screens/gallery.js';
+import {homeTree} from './screens/home-tree.js';
 import {showPostcard} from './screens/postcard.js';
 import {local,demo,connection} from './data/session.js';
 import {countdown} from './screens/countdown.js';
@@ -33,7 +34,8 @@ $('theme').onclick=()=>{
   localStorage.setItem('winter-theme',value); theme(value);
 };
 const defaults={species:'Fir',setting:'Courtyard',weather:'Snowfall',star:'None'};
-if(home){$('heroArt').innerHTML=scene(defaults);$('browseHome').href=treeUrl({gallery:'1'});}
+const personalizeHome=home?homeTree($('heroArt'),defaults):null;
+if(home){$('decoHome').href=treeUrl();$('browseHome').href=treeUrl({gallery:'1'});}
 else { $('myTree').href=treeUrl(); $('publicTrees').href=treeUrl({gallery:'1'});$('browseTrees').href=treeUrl({gallery:'1'}); }
 countdown($('christmasCountdown'),()=>previewChristmas?Date.parse('2026-12-25T08:00:00Z'):Date.now(),()=>{
   if(home||!call)return;
@@ -46,7 +48,7 @@ if(!home)document.addEventListener('keydown',event=>{
   if(event.key==='Tab')$('scene')?.classList.remove('pointer-ornament');
 });
 if(local && !demo){
-  const a=document.createElement('a');a.href=treeUrl({demo:'1'});a.textContent='Play with local preview accounts';$('preview').append(a);
+  const a=document.createElement('a');a.href=home?'?demo=1':treeUrl({demo:'1'});a.textContent='Play with local preview accounts';$('preview').append(a);
 }
 const status=text=>{$('status').textContent=text;};
 function submit(form,fn){
@@ -58,6 +60,12 @@ function submit(form,fn){
 }
 let call,signature,accountKey;
 let currentPage=1, revision=0, ownId;
+async function loadHomeTree(){
+  await personalizeHome(async page=>{
+    const id=ownId??=await call('mine');
+    return id?call('treePreview',{id,page}):null;
+  });
+}
 function loading(active){
   if(home)return;
   $('tree-loading').hidden=!active;
@@ -242,7 +250,7 @@ async function start(){
     const switchDay=document.createElement('input');switchDay.type='checkbox';switchDay.checked=previewChristmas;
     day.append(switchDay,'Preview Christmas Day');document.body.append(day);
     switchDay.onchange=()=>{sessionStorage.setItem('winter-preview-christmas',switchDay.checked?'1':'0');location.reload();};
-    if(!home)await render();
+    if(home)await loadHomeTree();else await render();
     return;
   }
   const cloud=backend;call=cloud.call;
@@ -252,6 +260,7 @@ async function start(){
     if(!initial){location.reload();return;} initial=false;
     $('account').textContent=user?'Sign out':'Sign in';
     if(user?.emailVerified&&schoolName(user.email)){
+      if(home)void loadHomeTree();
       await call('register').catch(()=>{});
       cloud.watchInvitations(user,updateInvitations,()=>updateInvitations([]));
     }

@@ -23,6 +23,10 @@ test('friends plant, share, sign and edit one ornament',()=>{
   assert.deepEqual(scene(result).match(/data-card=/g),['data-card=']);
   assert.equal(demoCall(visitor,'view',{id}).mine.message,'Edited note');
   assert.equal(demoCall(third,'view',{id}).mine,null);
+  const banner=demoCall(owner,'treePreview',{id});
+  assert.equal(banner.weather,choices.weather);
+  assert.deepEqual(banner.cards,[{kind:'Bell',color:'Gold'}]);
+  assert.throws(()=>demoCall(visitor,'treePreview',{id}));
   assert.equal(schoolName(owner),'Alex S.');
   assert.equal(schoolName('alexs27@lakesideschool.com'),null);
 });

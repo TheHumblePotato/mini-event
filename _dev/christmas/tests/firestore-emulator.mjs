@@ -30,6 +30,8 @@ for(const released of [false,true]){
     assert.equal(await owner.call('mine'),null);
     const [id,duplicate]=await Promise.all([owner.call('create',choices),owner.call('create',choices)]);
     assert.equal(id,duplicate);assert.equal(await owner.call('mine'),id);
+    assert.deepEqual((await owner.call('treePreview',{id})).cards,[]);
+    await assert.rejects(guest.call('treePreview',{id}));
     assert.deepEqual(await reader.call('gallery'),[]);
     const first=await guest.call('view',{id});
     assert.equal(first.released,released);assert.equal(first.total,0);
@@ -69,6 +71,7 @@ for(const released of [false,true]){
     const sent=await guest.call('view',{id});
     assert.equal(sent.mine.message,card.message);
     assert.equal(sent.cards[0].message,released?card.message:null);
+    assert.deepEqual((await owner.call('treePreview',{id})).cards,[{kind:'Bell',color:'Gold'}]);
     const owned=await owner.call('view',{id});
     assert.equal(owned.cards[0].name,'Alex Smith');
     assert.equal(owned.cards[0].message,released?card.message:null);
@@ -107,6 +110,9 @@ for(const released of [false,true]){
       assert.equal((await guest.call('view',{id,page:3})).cards[0].name,'Guest 24');
       assert.equal((await guest.call('view',{id,page:2})).cards[0].name,'Guest 12');
       assert.equal((await guest.call('view',{id,page:4})).cards[0].name,'Alex Smith');
+      const lastBanner=await owner.call('treePreview',{id,page:4});
+      assert.equal(lastBanner.pages,4);
+      assert.deepEqual(lastBanner.cards,[{kind:'Bell',color:'Gold'}]);
       assert.equal((await guest.call('view',{id,page:Number.MAX_SAFE_INTEGER})).cards[0].name,'Alex Smith');
     }
     const seek=account('exception','carolynj30@lakesideschool.org');

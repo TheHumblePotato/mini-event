@@ -22,9 +22,10 @@ const weatherProfiles={
   'Ice halo':[0,0,0], 'Sleet':[290,205,45], 'Feather snow':[120,24,5], 'Clear':[0,0,0], 'Lake mist':[0,0,0], 'Diamond dust':[160,13,4],
   'Snowfall':[240,54,10], 'Flurries':[340,76,43], 'Snowstorm':[720,132,118]
 };
-export function winterAir(){
+export function winterAir(container=document.body){
   const canvas=document.createElement('canvas');
-  canvas.className='winter-air';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
+  canvas.className='winter-air';canvas.setAttribute('aria-hidden','true');container.append(canvas);
+  const fullscreen=container===document.body;
   const ctx=canvas.getContext('2d');
   const soft=texture(32,32,c=>bloom(c,16,16,15,'rgba(255,253,244,.98)'));
   const flake=texture(32,32,crystal);
@@ -48,10 +49,11 @@ export function winterAir(){
   const margin=80;
   const wrap=(value,span)=>((value+margin)%span+span)%span-margin;
   function size(){
-    width=canvas.width=innerWidth;height=canvas.height=innerHeight;
+    width=canvas.width=fullscreen?innerWidth:container.clientWidth;
+    height=canvas.height=fullscreen?innerHeight:container.clientHeight;
     flakes.length=0;
     const density=weatherProfiles[mode][0];
-    const count=Math.min(1100,Math.round(density*Math.max(.55,width*height/950000)));
+    const count=Math.min(1100,Math.round(density*Math.max(fullscreen ? .55 : 0,width*height/950000)));
     for(let i=0;i<count;i++)flakes.push({x:Math.random()*width,y:Math.random()*height,z:.18+Math.random()*.82,phase:Math.random()*6.28,bounce:0,sprite:i%6===0?flake:soft});
   }
   function draw(now){
@@ -100,7 +102,10 @@ export function winterAir(){
     if(!reduced.matches&&(flakes.length||powder.length))frame=requestAnimationFrame(draw);
   }
   function wake(){if(!frame&&!document.hidden){last=performance.now();frame=requestAnimationFrame(draw);}}
-  addEventListener('resize',()=>{size();wake();});document.addEventListener('visibilitychange',wake);
+  const resize=()=>{size();wake();};
+  if(fullscreen)addEventListener('resize',resize);
+  else new ResizeObserver(resize).observe(container);
+  document.addEventListener('visibilitychange',wake);
   reduced.addEventListener('change',()=>{powder.length=0;wake();});
   return {
     camera(x,y){cameraX=x;cameraY=y;},

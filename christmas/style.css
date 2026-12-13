@@ -225,8 +225,20 @@ svg[data-setting="Glasshouse garden"]{--day-sky:#aecbc1;--night-sky:#243c40}svg[
 .gallery-tools input,.gallery-tools select{display:block;width:100%;min-height:2.8rem;margin-top:.25rem;padding:.55rem .75rem;font:inherit;font-weight:400;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:.45rem}
 .gallery-tools[hidden],.gallery-empty:empty{display:none}
 .tree-grid>a{position:relative}
-.tree-decorated{position:absolute;right:.55rem;top:.55rem;display:flex;align-items:center;gap:.3rem;padding:.25rem .5rem;border:1px solid #b7ceac;border-radius:2rem;background:#173e34;color:#f3f5e3;font-size:.72rem;font-weight:650}
+.tree-badge{position:absolute;right:.55rem;top:.55rem;display:flex;align-items:center;gap:.3rem;padding:.25rem .5rem;border:1px solid #b7ceac;border-radius:2rem;background:#173e34;color:#f3f5e3;font-size:.72rem;font-weight:650}
 .tree-decorated span{color:#c4dea2}
+.tree-owned{border-color:#dec895;background:#443927;color:#fff2cc}
+.tree-owned span{color:#f0d488}
+#heroArt{position:relative;min-width:0}
+.event-home #account[hidden]{display:none}
+.hero-tree-scene{position:relative;height:100%;overflow:hidden;background:#c6d6c9}
+.hero-tree-art{height:100%}
+.hero-tree-scene .winter-air{position:absolute}
+.hero-tree-pages{position:absolute;z-index:2;bottom:.8rem;right:.8rem;display:flex;align-items:center;gap:.35rem;border:1px solid #d7ded790;border-radius:2rem;padding:.22rem;background:#143d34ee;color:#fff6dc;font-size:.8rem}
+.hero-tree-pages[hidden]{display:none}
+.hero-tree-pages span{min-width:2.25rem;text-align:center;font-variant-numeric:tabular-nums}
+.hero-tree-pages button{width:2rem;height:2rem;padding:0;border:0;border-radius:50%;background:#e8efd923;color:inherit}
+.hero-tree-pages button:hover:not(:disabled){background:#e8efd94a}
 #winter-menu nav #postcard{margin:.2rem .6rem .45rem;padding:.6rem .8rem;text-align:left;font:inherit;color:var(--ink);border:1px dashed var(--edge);background:transparent}
 #winter-menu nav #postcard:hover{background:var(--panel)}
 #postcard[hidden]{display:none}

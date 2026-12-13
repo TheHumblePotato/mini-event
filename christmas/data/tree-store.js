@@ -1,4 +1,4 @@
-import {schoolName,treeSettings,makeCard,treePage,ornamentsPerTreePage} from './model.js';
+import {schoolName,treeSettings,makeCard,treePage,treeAppearance,ornamentsPerTreePage} from './model.js';
 
 export function createTreeStore(db,sdk){
   const {doc,collection,where,query,orderBy,limit,limitToLast,startAfter,endBefore,getDocFromServer,getDocsFromServer,getCountFromServer,runTransaction,serverTimestamp,updateDoc,setDoc,deleteDoc}=sdk;
@@ -82,12 +82,16 @@ export function createTreeStore(db,sdk){
     const count=await getCountFromServer(ornaments);
     return branchPage(tree,uid,treePage(count.data().count,page));
   }
-  async function visit(tree,uid,page=1){
+  async function visit(tree,uid,page=1,preview=false){
     const [snapshot,{paging,docs},released]=await Promise.all([
-      getDocFromServer(tree),branches(tree,uid,page),christmasMorning()
+      getDocFromServer(tree),branches(tree,uid,page),preview?false:christmasMorning()
     ]);
     if(!snapshot.exists())throw Error('Tree not found.');
     const data=snapshot.data(),owner=data.owner===uid;
+    if(preview){
+      if(!owner)throw Error('Only your own tree can appear on your home page.');
+      return treeAppearance(data,docs.map(item=>item.data()),paging);
+    }
     const onPage=docs.find(item=>item.id===uid);
     const notes=new Map();
     function note(id){
@@ -132,6 +136,7 @@ export function createTreeStore(db,sdk){
     }
     if(typeof input.id!=='string'||!/^[a-f0-9-]{36}$/.test(input.id))throw Error('Invalid tree link.');
     const tree=doc(trees,input.id);
+    if(action==='treePreview')return visit(tree,uid,input.page,true);
     if(action==='view'){
       const result=await visit(tree,uid,input.page);
       await acknowledge(uid,tree.id);

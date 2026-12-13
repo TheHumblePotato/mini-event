@@ -51,6 +51,11 @@ export function treePage(total,requested=1){
   return {total,pages,page,start:(page-1)*ornamentsPerTreePage};
 }
 
+export function treeAppearance({name,species,setting,weather,star},cards,paging){
+  return {name,species,setting,weather,star,page:paging.page,pages:paging.pages,
+    cards:cards.map(({kind,color})=>({kind,color}))};
+}
+
 
 
 // Existing signed ornaments remain readable after the workshop collection is curated.

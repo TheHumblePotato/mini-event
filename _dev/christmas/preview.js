@@ -1,5 +1,5 @@
 // Browser-only sample accounts and data, isolated from school sign-in and cloud storage.
-import {schoolName,treeSettings,makeCard,view,treePage,ornamentsPerTreePage} from '../../christmas/data/model.js';
+import {schoolName,treeSettings,makeCard,view,treePage,treeAppearance,ornamentsPerTreePage} from '../../christmas/data/model.js';
 const people=['alexs27@lakesideschool.org','alex.smith@lakesideschool.org','samj28@lakesideschool.org'];
 export const accounts=people.map(email=>({email,name:schoolName(email)}));
 export function demoCall(email,action,input={}) {
@@ -33,6 +33,11 @@ export function demoCall(email,action,input={}) {
   }
   const tree=trees[input.id];
   if(!tree) throw Error('Tree not found in this preview.');
+  if(action==='treePreview'){
+    if(tree.scene.owner!==email)throw Error('Only your own tree can appear on your home page.');
+    const cards=Object.values(tree.cards),paging=treePage(cards.length,input.page);
+    return treeAppearance(tree.scene,cards.slice(paging.start,paging.start+ornamentsPerTreePage),paging);
+  }
   if(action==='visibility'){
     if(tree.scene.owner!==email||!['Public','Private'].includes(input.visibility))throw Error('Only the owner can manage sharing.');
     tree.scene.visibility=input.visibility;localStorage.setItem(key,JSON.stringify(trees));return true;
