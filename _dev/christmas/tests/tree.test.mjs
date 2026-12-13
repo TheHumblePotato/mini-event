@@ -99,7 +99,7 @@ test('a thirteenth ornament gets a new tree page and edits keep gallery counts s
   assert.equal(demoCall(owner,'view',{id,page:2}).cards[0].name,'Alex Smith');
 });
 
-test('letter layout never exceeds its measured fit or splits surrogate pairs',async()=>{
+test('letter layout preserves complete emoji across page boundaries',async()=>{
   const {letterPages}=await import('../../../christmas/screens/letter.js');
   const section='x'.repeat(400)+'👩🏽‍🎨'.repeat(100)+'\n'.repeat(80)+'winter '.repeat(300);
   const pages=letterPages(section+'\fLast leaf',s=>s.length<=95);
@@ -109,6 +109,9 @@ test('letter layout never exceeds its measured fit or splits surrogate pairs',as
     assert.ok(page.length<=95);
     assert.doesNotMatch(page,/[\uD800-\uDBFF]$/);
   }
+  const emojis='👩🏽‍🎨🇺🇸'.repeat(20);
+  const clusters=[...new Intl.Segmenter().segment(emojis)].map(({segment})=>segment);
+  assert.deepEqual(letterPages(emojis,s=>s.length<=8),clusters);
 });
 
 

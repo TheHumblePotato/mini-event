@@ -3,7 +3,9 @@ import {applyMark,decodeLetter,encodeLetter,letterRuns,letterStyle,moveMarks} fr
 import {letterToolbar} from './letter-toolbar.js';
 import {letterSelection,selectLetterText} from './letter-selection.js';
 
-// Find page boundaries without dropping spaces, line breaks or halves of a surrogate pair.
+const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter():null;
+
+// Keep emoji and other multi-character glyphs intact across pages.
 function pageLength(text,fits){
   if(!text)return 0;
   let low=0,high=Math.min(2048,text.length);
@@ -17,6 +19,10 @@ function pageLength(text,fits){
   }
   const boundary=text.slice(Math.max(0,low-110),low).match(/\s[^\s]*$/u);
   if(boundary)low-=boundary[0].length-1;
+  if(graphemes){
+    const segments=graphemes.segment(text);
+    return segments.containing(low).index||segments.containing(0).segment.length;
+  }
   if(low && /[\uD800-\uDBFF]/.test(text[low-1]))low--;
   return low||String.fromCodePoint(text.codePointAt(0)).length;
 }
@@ -48,7 +54,7 @@ export function letter(card,editable=false){
   page.insertBefore(text,page.lastChild);book.append(probe);
   let pages=layout(sections,s=>s.length<=1900),index=0,lastWidth=0,lastHeight=0;
   const prev=nav.querySelector('[data-prev]'),next=nav.querySelector('[data-next]');
-  let remove,toolbar,selection=[0,0],pendingStyle={},stopWatchingSelection;
+  let remove,toolbar,selection=[0,0],pendingStyle={},stopWatchingSelection,composing=false;
   const sectionOffset=part=>sections.slice(0,part).reduce((offset,section)=>offset+section.length+1,0);
   function renderText(node,value,offset,links=false){
     if(!marks.length||!value){node.textContent=value;return;}
@@ -212,7 +218,7 @@ export function letter(card,editable=false){
       restore(p.part,p.start+caret);
     }
     text.onbeforeinput=event=>{
-      if(event.isComposing)return;
+      if(composing||event.isComposing)return;
       syncSelection();editSelection=selection;
       if(event.inputType==='insertParagraph'||event.inputType==='insertLineBreak'){
         event.preventDefault();replace(...selection,'\n',event.inputType);
@@ -234,9 +240,11 @@ export function letter(card,editable=false){
         if(key==='y'||event.shiftKey)history(redo,undo);else history(undo,redo);
       }
     };
-    text.oncompositionstart=()=>{syncSelection();editSelection=selection;};
+    text.addEventListener('compositionstart',()=>{
+      syncSelection();editSelection=selection;composing=true;
+    });
     function updateText(event){
-      if(event.isComposing)return;
+      if(composing||event.isComposing)return;
       const p=pages[index],before=sections[p.part].slice(p.start,p.end),after=text.textContent;
       const saved=editSelection??selection;
       editSelection=undefined;
@@ -250,7 +258,9 @@ export function letter(card,editable=false){
       replace(start,end,after.slice(start,newEnd),event.inputType);
     }
     text.oninput=updateText;
-    text.oncompositionend=updateText;
+    text.addEventListener('compositionend',event=>{
+      composing=false;updateText(event);
+    });
     const add=document.createElement('button');add.type='button';add.textContent='+ Add page';nav.append(add);
     add.onclick=()=>{
       if(turning)return;
@@ -273,6 +283,7 @@ export function letter(card,editable=false){
   show();
   const observer=new ResizeObserver(()=>{
     if(!book.isConnected){observer.disconnect();stopWatchingSelection?.();return;}
+    if(composing)return;
     if(text.clientWidth===lastWidth&&text.clientHeight===lastHeight)return;
     const p=pages[index];
     if(editable&&document.activeElement===text){
