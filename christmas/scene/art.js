@@ -80,7 +80,7 @@ export function scene(tree, animatedWeather=false) {
     const x=200+(hanger ? hanger[0] : offset*(narrow?.62:spruce?.82:1));
     const y=hanger ? hanger[1]+12 : tree.species==='Scots pine'?level*.89+9:level;
     const label=card.kind+' ornament';
-    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="'+enamel(card.color)+';--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#fff5cb" stroke-dasharray="2 2"/><g class="charm">'+mounting(card.kind)+ornamentArt(card.kind)+'</g></g>';
+    return '<g class="hanging" role="button" tabindex="0" aria-label="Open '+label+'" data-card="'+i+'" style="'+enamel(card.color)+';--motion-delay:-'+(i*1.73)+'s" transform="translate('+x+' '+y+')" color="'+palette[card.color]+'" fill="currentColor"><circle r="12" fill="transparent"/><circle class="thread-focus" r="12" fill="none" stroke="#f2d08d"/><g class="charm">'+mounting(card.kind)+ornamentArt(card.kind)+'</g></g>';
   }).join('');
   const star=treeTopper(tree.star,tree.species);
   const {distance,middle,ground}=panorama(tree.setting,tree.weather);

@@ -1,4 +1,5 @@
 import {letter} from './letter.js';
+import {decodeLetter} from '../data/letter-format.js';
 import {options} from '../data/model.js';
 import {ornamentIcon,palette} from '../scene/art.js';
 
@@ -35,8 +36,9 @@ export function workshop(dialog,card,name,draftKey,onSave){
   async function finish(){
     if(saving)return;
     const changed=fields.some(key=>draft[key]!==original[key]);
-    if(!changed||!draft.message.trim()){
-      if(!draft.message.trim()&&(changed||step)){keepDraft();dialog.close('draft');}
+    const hasNote=!!decodeLetter(draft.message).text.trim();
+    if(!changed||!hasNote){
+      if(!hasNote&&(changed||step)){keepDraft();dialog.close('draft');}
       else{clearDraft();dialog.close();}
       return;
     }
@@ -115,8 +117,10 @@ export function workshop(dialog,card,name,draftKey,onSave){
     const next=document.createElement('button');next.className='primary';next.textContent=step===2?'Hang ornament':'Continue';footer.append(next);
     form.onsubmit=async e=>{
       e.preventDefault();
-      if(step===1&&!draft.message.trim()){
-        const text=tools.querySelector('textarea');text.setCustomValidity('Write a note before continuing.');text.reportValidity();return;
+      if(step===1&&!decodeLetter(draft.message).text.trim()){
+        const text=tools.querySelector('textarea');
+        if(text.hidden)tools.querySelector('[data-preview]').click();
+        text.setCustomValidity('Write a note before continuing.');text.reportValidity();return;
       }
       if(step<2){step++;draw();return;}
       await finish();

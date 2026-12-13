@@ -1,3 +1,5 @@
+import {decodeLetter} from './letter-format.js';
+
 export const options = {
   species: ['Fir', 'Spruce', 'Blue cedar', 'Scots pine', 'Cypress', 'Western hemlock', 'Atlas cedar', 'Giant sequoia', 'Paper birch', 'Monkey puzzle', 'European larch', 'Stone pine'], setting: ['Courtyard', 'Woodland', 'Alpine dusk', 'Frozen lake', 'Northern lights', 'Harbor lights', 'Solstice mill', 'Snowbound railway', 'Glasshouse garden', 'Skating pond', 'Clocktower market', 'Tidepool cove', 'Glacier grotto', 'Summit observatory', 'Heron marsh', 'Bookbindery lane'],
   weather: ['Snowfall', 'Clear', 'Flurries', 'Snowstorm', 'Diamond dust', 'Lake mist', 'Sleet', 'Feather snow', 'Ice halo', 'Graupel', 'Light pillars'], star: ['None', 'Brass', 'Silver', 'Rose gold', 'Glass spire', 'Paper angel', 'Ribbon bow', 'Holly spray', 'Stained glass rosette', 'Straw wheel', 'Bethlehem star', 'Blown glass finial', 'Lace angel'],
@@ -22,7 +24,7 @@ export function treeSettings(input) {
   return settings(input,['species','setting','weather','star','visibility']);
 }
 export function makeCard(input,name) {
-  if (typeof input.message !== 'string' || !input.message.trim())
+  if (typeof input.message !== 'string' || !decodeLetter(input.message).text.trim())
     throw Error('Write a Christmas note before hanging it.');
   return {...settings({...input,paper:input.paper??'Parchment'},['kind','color','visibility','paper']),message:input.message,name};
 }

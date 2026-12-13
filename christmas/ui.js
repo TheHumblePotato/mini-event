@@ -42,6 +42,9 @@ countdown($('christmasCountdown'),()=>previewChristmas?Date.parse('2026-12-25T08
   if(active)active.addEventListener('close',refresh,{once:true});else refresh();
 });
 cursorSparkles();
+if(!home)document.addEventListener('keydown',event=>{
+  if(event.key==='Tab')$('scene')?.classList.remove('pointer-ornament');
+});
 if(local && !demo){
   const a=document.createElement('a');a.href=treeUrl({demo:'1'});a.textContent='Play with local preview accounts';$('preview').append(a);
 }
@@ -148,7 +151,12 @@ async function renderPage(request,page){
     dialog.setAttribute('aria-label',card.kind+' from '+card.name);
     dialog.showModal();
   }
-  const openOrnament=e=>{const item=e.target.closest('[data-card]');if(item)read(Number(item.dataset.card));};
+  const openOrnament=e=>{
+    const item=e.target.closest('[data-card]');
+    if(!item)return;
+    $('scene').classList.toggle('pointer-ornament',e.type==='click'&&e.detail>0);
+    read(Number(item.dataset.card));
+  };
   $('scene').onclick=openOrnament;
   $('scene').onkeydown=e=>{
     if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-card]')){e.preventDefault();openOrnament(e);}

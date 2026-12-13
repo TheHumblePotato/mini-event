@@ -13,8 +13,9 @@ export async function animate(node,frames,options){
 }
 export function envelope(card){
   const wrap=document.createElement('div');wrap.className='envelope-wrap';
-  wrap.innerHTML='<div class="envelope-back" aria-hidden="true"></div><div class="envelope-paper" aria-hidden="true"><span>CHRISTMAS POST</span><i></i><i></i><i></i></div><div class="envelope-body" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div><button class="wax-seal" aria-label="Break the seal and open your letter"><span>✦</span></button><p class="envelope-caption"></p>';
+  wrap.innerHTML='<div class="envelope-back" aria-hidden="true"></div><div class="envelope-paper" aria-hidden="true"><span>CHRISTMAS POST</span><i></i><i></i><i></i></div><div class="envelope-body" aria-hidden="true"></div><div class="envelope-flap" aria-hidden="true"></div><button type="button" class="wax-seal" aria-label="Peel the wax seal"><span class="wax-disc" aria-hidden="true"><span>✦</span></span></button><p class="envelope-caption"></p><p class="peel-prompt" aria-live="polite"></p>';
   wrap.style.setProperty('--seal-color',card.color==='Ice blue'?'#688c9d':'#a44740');
+  if(card.color==='Ice blue')wrap.style.setProperty('--seal-glint','#afcad0');
   return wrap;
 }
 async function foldFlap(packet,open){
@@ -32,26 +33,50 @@ function clearMouth(packet){
   return 'translateY('+-(paper.bottom-rim+2)+'px)';
 }
 const opened=new Set();
+const peelPoses=[
+  {transform:'none',opacity:1,filter:'brightness(1)'},
+  {transform:'perspective(120px) rotateX(-25deg) rotate(-5deg)',opacity:1,filter:'brightness(1.07)'},
+  {transform:'perspective(120px) rotateX(-64deg) rotate(-11deg)',opacity:1,filter:'brightness(1.16)'},
+  {transform:'perspective(120px) translate(-40px,34px) rotateX(-95deg) rotate(-38deg)',opacity:0,filter:'brightness(.86)'}
+];
+const peelPrompts=['Lift the edge of the seal','Peel the wax back','Pull the seal free'];
 export function showEnvelope(sheet,card,key){
   let wasOpened=opened.has(key);
   try{wasOpened=wasOpened||localStorage.getItem(key)==='opened';}catch{}
   function showLetter(){
     const book=letter(card);book.classList.add('letter-reader');
     sheet.replaceChildren(book);
+    if(sheet.closest('dialog')?.open){
+      const page=book.querySelector('.stationery');
+      page.tabIndex=-1;page.focus({preventScroll:true});
+    }
     return book;
   }
   const readable=typeof card.message==='string'&&!card.sealed;
   if(readable&&wasOpened){showLetter();return;}
-  const packet=envelope(card),seal=packet.querySelector('button'),caption=packet.querySelector('p');
+  const packet=envelope(card),seal=packet.querySelector('button'),caption=packet.querySelector('.envelope-caption');
+  const wax=seal.firstElementChild,prompt=packet.querySelector('.peel-prompt');
   caption.textContent=card.sealed?'Sealed until Christmas morning':readable?'A letter from '+card.name:'A private letter for the tree owner';
   seal.disabled=!readable;
   if(!readable)seal.setAttribute('aria-label',caption.textContent);
+  else prompt.textContent=peelPrompts[0];
   sheet.replaceChildren(packet);
-  let opening=false;
+  let peeling=false,step=0;
   seal.onclick=async()=>{
-    if(opening)return;opening=true;seal.disabled=true;
-    await animate(seal,[{transform:'translate(-50%,-50%) rotate(0) scale(1)',opacity:1},{transform:'translate(calc(-50% + 16px),calc(-50% + 28px)) rotate(18deg) scale(.86)',opacity:0}],{duration:270,fill:'forwards'});
+    if(peeling)return;
+    peeling=true;
+    const pose=peelPoses[++step];
+    packet.dataset.peel=step;
+    Object.assign(wax.style,pose);
+    const frames=step===3?[peelPoses[2],{transform:'perspective(120px) translate(-4px,-6px) rotateX(-76deg) rotate(-15deg)',opacity:1,filter:'brightness(1.19)',offset:.28},pose]:[peelPoses[step-1],pose];
+    await animate(wax,frames,{duration:step===3?410:300,easing:'cubic-bezier(.35,.08,.26,1)'});
     if(!packet.isConnected||!sheet.closest('dialog')?.open)return;
+    if(step<3){
+      prompt.textContent=peelPrompts[step];
+      seal.setAttribute('aria-label',peelPrompts[step]);
+      peeling=false;return;
+    }
+    seal.hidden=true;prompt.textContent='';
     const paper=packet.querySelector('.envelope-paper'),lift=clearMouth(packet);
     await Promise.all([
       foldFlap(packet,true),
