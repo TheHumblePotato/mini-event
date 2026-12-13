@@ -20,7 +20,10 @@ export function demoCall(email,action,input={}) {
   if(action==='directory')return accounts.filter(a=>a.email!==email).map(a=>({uid:a.email,name:a.name}));
   if(action==='invitations')return Object.entries(invitations[email]??{}).map(([id,item])=>({id,...item}));
   if(action==='mine') return own || null;
-  if(action==='gallery') return Object.entries(trees).filter(([id,t])=>t.scene.visibility==='Public'||invitations[email]?.[id]).map(([id,t])=>({id,name:t.scene.name,species:t.scene.species,setting:t.scene.setting,star:t.scene.star,visibility:t.scene.visibility,suggested:!!invitations[email]?.[id],count:Object.keys(t.cards).length}));
+  if(action==='gallery') return Object.entries(trees).filter(([id,t])=>t.scene.visibility==='Public'||invitations[email]?.[id]).map(([id,t])=>({
+    id,name:t.scene.name,species:t.scene.species,setting:t.scene.setting,star:t.scene.star,visibility:t.scene.visibility,
+    own:t.scene.owner===email,decorated:Object.hasOwn(t.cards,email),suggested:!!invitations[email]?.[id],count:Object.keys(t.cards).length
+  }));
   if(action==='create'){
     if(own) return own;
     const id=crypto.randomUUID();

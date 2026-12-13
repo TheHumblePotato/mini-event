@@ -1,6 +1,7 @@
 import {ornamentIcon} from '../scene/art.js';
-import {applyMark,decodeLetter,encodeLetter,letterRuns,moveMarks} from '../data/letter-format.js';
+import {applyMark,decodeLetter,encodeLetter,letterRuns,letterStyle,moveMarks} from '../data/letter-format.js';
 import {letterToolbar} from './letter-toolbar.js';
+import {letterSelection,selectLetterText} from './letter-selection.js';
 
 // Find page boundaries without dropping spaces, line breaks or halves of a surrogate pair.
 function pageLength(text,fits){
@@ -42,17 +43,15 @@ export function letter(card,editable=false){
   book.innerHTML='<article class="stationery"><header><span>Christmas post</span><time datetime="2026-12-25">25 Dec 2026</time></header><div class="letter-seal">'+ornamentIcon(card.kind,card.color)+'</div><footer></footer></article><nav class="page-turns" aria-label="Letter pages"><button type="button" data-prev>← Previous</button><span aria-live="polite"></span><button type="button" data-next>Next →</button></nav>';
   const page=book.firstChild,nav=book.lastChild;
   page.dataset.paper=card.paper||'Parchment';page.lastChild.textContent='From '+card.name;
-  const text=document.createElement(editable?'textarea':'div');text.className='letter-text';
-  const preview=editable?document.createElement('div'):null;
+  const text=document.createElement('div');text.className='letter-text';
   const probe=document.createElement('div');probe.className='letter-measure';probe.setAttribute('aria-hidden','true');
   page.insertBefore(text,page.lastChild);book.append(probe);
-  if(preview){preview.className='letter-text';preview.hidden=true;text.after(preview);}
   let pages=layout(sections,s=>s.length<=1900),index=0,lastWidth=0,lastHeight=0;
   const prev=nav.querySelector('[data-prev]'),next=nav.querySelector('[data-next]');
-  let remove;
+  let remove,toolbar,selection=[0,0],pendingStyle={},stopWatchingSelection;
   const sectionOffset=part=>sections.slice(0,part).reduce((offset,section)=>offset+section.length+1,0);
   function renderText(node,value,offset,links=false){
-    if(!marks.length){node.textContent=value;return;}
+    if(!marks.length||!value){node.textContent=value;return;}
     node.replaceChildren(...letterRuns(value,offset,marks).map(({text,style})=>{
       if(!Object.keys(style).length)return document.createTextNode(text);
       const run=document.createElement(style.link&&links?'a':'span');
@@ -60,6 +59,7 @@ export function letter(card,editable=false){
       if(style.bold)run.classList.add('note-bold');
       if(style.italic)run.classList.add('note-italic');
       if(style.underline||style.link)run.classList.add('note-underline');
+      if(style.link)run.classList.add('note-link');
       if(style.font)run.dataset.noteFont=style.font;
       run.textContent=text;
       return run;
@@ -67,12 +67,12 @@ export function letter(card,editable=false){
   }
   function show(){
     const p=pages[index],value=sections[p.part].slice(p.start,p.end);
+    renderText(text,value,sectionOffset(p.part)+p.start,!editable);
     if(editable){
-      if(text.value!==value)text.value=value;
+      if(value.endsWith('\n'))text.append(document.createElement('br'));
       text.setAttribute('aria-label','Your Christmas note, page '+(index+1));
       remove.hidden=sections.length===1||!!sections[p.part];
-      if(!preview.hidden)renderText(preview,value,sectionOffset(p.part)+p.start);
-    }else renderText(text,value,sectionOffset(p.part)+p.start,true);
+    }
     prev.disabled=!index;next.disabled=index===pages.length-1;
     nav.querySelector('span').textContent='Page '+(index+1)+' of '+pages.length;
     nav.hidden=!editable&&pages.length===1;text.scrollTop=0;
@@ -82,20 +82,15 @@ export function letter(card,editable=false){
       lastWidth=text.clientWidth;lastHeight=text.clientHeight;
       pages=[{part:0,start:0,end:sections[0].length}];index=0;show();return;
     }
-    const visible=preview&&!preview.hidden?preview:text;
-    const w=visible.clientWidth,h=visible.clientHeight;
+    const w=text.clientWidth,h=text.clientHeight;
     if(w&&h){
       lastWidth=w;lastHeight=h;
-      probe.style.width=w+'px';probe.style.font=getComputedStyle(visible).font;
+      probe.style.width=w+'px';probe.style.font=getComputedStyle(text).font;
       let offset=0;
       const offsets=sections.map(section=>{
         const start=offset;offset+=section.length+1;return start;
       });
       pages=layout(sections,(s,part,start)=>{
-        if(editable&&marks.length){
-          probe.textContent=s+'\u200b';
-          if(probe.offsetHeight>h-2)return false;
-        }
         renderText(probe,s+'\u200b',offsets[part]+start);
         return probe.offsetHeight<=h-2;
       });
@@ -108,10 +103,11 @@ export function letter(card,editable=false){
   async function turn(direction){
     const target=index+direction;
     if(turning||target<0||target>=pages.length)return;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){index=target;show();return;}
+    toolbar?.closeLink();selection=[0,0];pendingStyle={};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){index=target;show();toolbar?.refresh();return;}
     turning=true;prev.disabled=true;next.disabled=true;
     page.setAttribute('aria-busy','true');
-    if(editable)text.readOnly=true;
+    if(editable)text.contentEditable='false';
     try{
       await page.animate([{transform:'perspective(1200px) rotateY(0)',opacity:1},{transform:'perspective(1200px) rotateY('+(-direction*11)+'deg) translateX('+(-direction*5)+'px)',opacity:.35}],{duration:150,easing:'ease-in',fill:'none'}).finished.catch(()=>{});
       if(!book.isConnected)return;
@@ -119,81 +115,174 @@ export function letter(card,editable=false){
       await page.animate([{transform:'perspective(1200px) rotateY('+(direction*9)+'deg)',opacity:.4},{transform:'perspective(1200px) rotateY(0)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});
     }finally{
       turning=false;page.removeAttribute('aria-busy');
-      if(editable)text.readOnly=false;
-      if(book.isConnected)show();
+      if(editable)text.contentEditable='plaintext-only';
+      if(book.isConnected){show();toolbar?.refresh();}
     }
   }
   prev.onclick=()=>turn(-1);
   next.onclick=()=>turn(1);
   if(editable){
-    text.placeholder='Dear friend, …';
-    function updateMessage(start,end,length){
-      marks=moveMarks(marks,start,end,length);
+    text.classList.add('letter-editing');
+    text.contentEditable='plaintext-only';
+    text.dataset.placeholder='Dear friend, …';
+    text.setAttribute('role','textbox');text.setAttribute('aria-multiline','true');
+    const undo=[],redo=[];
+    let lastTyping,editSelection;
+    const pageOffset=()=>sectionOffset(pages[index].part)+pages[index].start;
+    const currentStyle=()=>{
+      const offset=pageOffset(),[start,end]=selection;
+      return {...letterStyle(marks,offset+start,offset+end),...(start===end?pendingStyle:{})};
+    };
+    function syncSelection(){
+      const live=letterSelection(text);
+      if(!live)return;
+      if(live.some((offset,i)=>offset!==selection[i])){pendingStyle={};lastTyping=null;}
+      selection=live;toolbar.refresh();
+    }
+    function restore(part,start,end=start){
+      fit(part,start);
+      const p=pages[index],length=p.end-p.start;
+      selection=[start,end].map(value=>Math.min(length,Math.max(0,value-p.start)));
+      if(document.activeElement===text)selectLetterText(text,...selection);
+      toolbar.refresh();
+    }
+    function snapshot(){
+      const p=pages[index];
+      return {source,marks,part:p.part,start:p.start+selection[0],end:p.start+selection[1]};
+    }
+    function remember(type){
+      const now=performance.now(),offset=pageOffset()+selection[0];
+      const continues=type==='insertText'&&lastTyping?.end===offset&&now-lastTyping.at<800;
+      if(!continues){
+        undo.push(snapshot());
+        if(undo.length>80)undo.shift();
+      }
+      redo.length=0;lastTyping=type==='insertText'?{at:now}:null;
+    }
+    function changed(){
       source=sections.join('\f');
       card.message=encodeLetter(source,marks);
-    }
-    const bar=letterToolbar(text,(kind,value)=>{
-      const p=pages[index],offset=sectionOffset(p.part)+p.start;
-      const start=offset+text.selectionStart,end=offset+text.selectionEnd;
-      if(start===end||turning)return false;
-      const alreadySet=marks.some(mark=>mark.kind===kind&&mark.start<=start&&mark.end>=end);
-      marks=applyMark(marks,kind,start,end,value??!alreadySet);
-      card.message=encodeLetter(source,marks);
+      text.removeAttribute('aria-invalid');
       book.dispatchEvent(new Event('input',{bubbles:true}));
-      fit(p.part,p.start);
-      const current=pages[index],base=sectionOffset(current.part)+current.start;
-      text.setSelectionRange(start-base,end-base);
-      return true;
-    },()=>{
-      preview.hidden=!preview.hidden;text.hidden=!preview.hidden;
-      show();
-      return !preview.hidden;
-    });
-    book.prepend(bar);
-    let editStart;
+    }
+    function history(from,to){
+      if(turning||!from.length)return;
+      to.push(snapshot());const previous=from.pop();
+      marks=previous.marks;sections.splice(0,sections.length,...previous.source.split('\f'));
+      pendingStyle={};lastTyping=null;changed();restore(previous.part,previous.start,previous.end);
+    }
+    function format(kind,value){
+      if(turning)return;
+      const p=pages[index],offset=pageOffset(),style=currentStyle();
+      let [start,end]=selection;
+      const setting=value??!style[kind];
+      lastTyping=null;
+      if(start===end&&kind==='link'){
+        const link=marks.find(mark=>mark.kind==='link'&&mark.start<=offset+start&&mark.end>offset+start);
+        if(!link)return;
+        start=Math.max(0,link.start-offset);end=Math.min(p.end-p.start,link.end-offset);
+      }
+      if(start!==end){
+        remember('format');
+        marks=applyMark(marks,kind,offset+start,offset+end,setting);
+        changed();
+      }else pendingStyle[kind]=setting;
+      text.focus({preventScroll:true});restore(p.part,p.start+start,p.start+end);
+    }
+    toolbar=letterToolbar(text,{format,currentStyle,hasSelection:()=>selection[0]!==selection[1]});
+    book.prepend(toolbar.bar);
+    text.addEventListener('pointerup',syncSelection);
+    text.addEventListener('keyup',syncSelection);
+    stopWatchingSelection=()=>document.removeEventListener('selectionchange',syncSelection);
+    text.addEventListener('focus',()=>document.addEventListener('selectionchange',syncSelection));
+    text.addEventListener('blur',stopWatchingSelection);
+    function replace(start,end,value,type){
+      if(start===end&&!value)return;
+      const p=pages[index],part=sections[p.part],offset=pageOffset();
+      const style={...letterStyle(marks,offset+start,offset+end),...pendingStyle};
+      remember(type);
+      marks=moveMarks(marks,offset+start,offset+end,value.length);
+      if(value)for(const [kind,setting] of Object.entries(style)){
+        marks=applyMark(marks,kind,offset+start,offset+start+value.length,setting);
+      }
+      sections[p.part]=part.slice(0,p.start+start)+value+part.slice(p.start+end);
+      changed();
+      const caret=start+value.length;
+      if(lastTyping)lastTyping.end=offset+caret;
+      restore(p.part,p.start+caret);
+    }
     text.onbeforeinput=event=>{
-      if(!event.isComposing)editStart=text.selectionStart;
+      if(event.isComposing)return;
+      syncSelection();editSelection=selection;
+      if(event.inputType==='insertParagraph'||event.inputType==='insertLineBreak'){
+        event.preventDefault();replace(...selection,'\n',event.inputType);
+      }else if(event.inputType==='historyUndo'||event.inputType==='historyRedo'){
+        event.preventDefault();
+        if(event.inputType==='historyUndo')history(undo,redo);else history(redo,undo);
+      }
     };
+    text.onpaste=event=>{
+      event.preventDefault();syncSelection();
+      const value=event.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replaceAll('\f','\n');
+      if(value)replace(...selection,value,'insertFromPaste');
+    };
+    text.onkeydown=event=>{
+      if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+      const key=event.key.toLowerCase();
+      if(key==='z'||key==='y'){
+        event.preventDefault();
+        if(key==='y'||event.shiftKey)history(redo,undo);else history(undo,redo);
+      }
+    };
+    text.oncompositionstart=()=>{syncSelection();editSelection=selection;};
     function updateText(event){
       if(event.isComposing)return;
-      const p=pages[index],part=sections[p.part],cursor=p.start+text.selectionEnd;
-      const before=part.slice(p.start,p.end),after=text.value;
+      const p=pages[index],before=sections[p.part].slice(p.start,p.end),after=text.textContent;
+      const saved=editSelection??selection;
+      editSelection=undefined;
+      if(before===after)return;
+      const caret=letterSelection(text)?.[1]??after.length;
       let start=0,end=before.length,newEnd=after.length;
-      const limit=Math.min(end,newEnd,editStart??end,text.selectionEnd);
-      editStart=undefined;
+      const limit=Math.min(end,newEnd,saved[0],caret);
       while(start<limit&&before[start]===after[start])start++;
       while(end>start&&newEnd>start&&before[end-1]===after[newEnd-1]){end--;newEnd--;}
-      const offset=sectionOffset(p.part)+p.start;
-      sections[p.part]=part.slice(0,p.start)+text.value+part.slice(p.end);
-      if(before!==after)updateMessage(offset+start,offset+end,newEnd-start);
-      text.setCustomValidity('');
-      fit(p.part,cursor);
-      const local=cursor-pages[index].start;text.setSelectionRange(local,local);
+      selection=saved;
+      replace(start,end,after.slice(start,newEnd),event.inputType);
     }
     text.oninput=updateText;
     text.oncompositionend=updateText;
     const add=document.createElement('button');add.type='button';add.textContent='+ Add page';nav.append(add);
     add.onclick=()=>{
+      if(turning)return;
+      remember('page');
       const p=pages[index],tail=sections[p.part].slice(p.end);
       const split=sectionOffset(p.part)+p.end;
       sections[p.part]=sections[p.part].slice(0,p.end);sections.splice(p.part+1,0,tail);
-      updateMessage(split,split,1);fit(p.part+1,0);text.focus();
+      marks=moveMarks(marks,split,split,1);
+      pendingStyle={};changed();text.focus();restore(p.part+1,0);
     };
     remove=document.createElement('button');remove.type='button';remove.textContent='Remove blank page';nav.append(remove);
     remove.onclick=()=>{
-      const part=pages[index].part;if(sections[part]||sections.length<=1)return;
+      const part=pages[index].part;if(turning||sections[part]||sections.length<=1)return;
+      remember('page');
       const split=sectionOffset(part)-(part===sections.length-1?1:0);
-      sections.splice(part,1);updateMessage(split,split+1,0);fit(Math.min(part,sections.length-1),0);text.focus();
+      sections.splice(part,1);marks=moveMarks(marks,split,split+1,0);
+      pendingStyle={};changed();text.focus();restore(Math.min(part,sections.length-1),0);
     };
   }
   show();
   const observer=new ResizeObserver(()=>{
-    if(!book.isConnected){observer.disconnect();return;}
-    const visible=preview&&!preview.hidden?preview:text;
-    if(visible.clientWidth===lastWidth && visible.clientHeight===lastHeight)return;
-    const p=pages[index];fit(p.part,p.start);
+    if(!book.isConnected){observer.disconnect();stopWatchingSelection?.();return;}
+    if(text.clientWidth===lastWidth&&text.clientHeight===lastHeight)return;
+    const p=pages[index];
+    if(editable&&document.activeElement===text){
+      const live=letterSelection(text)??selection;
+      fit(p.part,p.start+live[0]);
+      const start=p.start-pages[index].start;
+      selection=live.map(offset=>Math.max(0,start+offset));
+      selectLetterText(text,...selection);toolbar.refresh();
+    }else fit(p.part,p.start);
   });
   observer.observe(text);
-  if(preview)observer.observe(preview);
   return book;
 }

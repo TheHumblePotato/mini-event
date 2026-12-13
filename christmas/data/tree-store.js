@@ -26,9 +26,13 @@ export function createTreeStore(db,sdk){
       if(snapshot.exists())all.set(item.id,snapshot);
     }));
     return Promise.all([...all.values()].map(async snapshot=>{
-      const {name,species,setting,star,visibility}=snapshot.data();
-      const count=await getCountFromServer(collection(snapshot.ref,'ornaments'));
-      return {id:snapshot.id,name,species,setting,star,visibility,suggested:suggested.has(snapshot.id),count:count.data().count};
+      const {name,species,setting,star,visibility,owner}=snapshot.data();
+      const ornaments=collection(snapshot.ref,'ornaments'),own=owner===uid;
+      const [count,sent]=await Promise.all([
+        getCountFromServer(ornaments),own?null:getDocFromServer(doc(ornaments,uid))
+      ]);
+      return {id:snapshot.id,name,species,setting,star,visibility,own,decorated:sent?.exists()??false,
+        suggested:suggested.has(snapshot.id),count:count.data().count};
     }));
   }
 

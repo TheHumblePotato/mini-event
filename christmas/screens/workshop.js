@@ -45,7 +45,7 @@ export function workshop(dialog,card,name,draftKey,onSave){
     saving=true;
     clearTimeout(draftTimer);
     saveState('Saving ornament…');
-    const form=sheet.querySelector('form'),notice=form.querySelector('[role=status]');
+    const form=sheet.querySelector('form'),notice=form.querySelector(':scope > [role=status]');
     form.inert=true;notice.textContent='Saving ornament…';
     try{await onSave(draft);clearDraft();}
     catch(error){keepDraft();notice.textContent=error.message;notice.scrollIntoView({block:'nearest'});}
@@ -54,7 +54,9 @@ export function workshop(dialog,card,name,draftKey,onSave){
   function draw(){
     sheet.innerHTML='<form class="workshop"><small></small><h2 tabindex="-1"></h2><div class="workbench"></div><div class="tools"></div><p role="status"></p><footer><span class="draft-status" role="status"></span></footer></form>';
     const form=sheet.firstChild, tools=form.querySelector('.tools'), footer=form.querySelector('footer');
+    const notice=form.querySelector(':scope > [role=status]');
     form.addEventListener('input',()=>{
+      if(notice.textContent==='Write a note before continuing.'&&decodeLetter(draft.message).text.trim())notice.textContent='';
       saveState('Saving draft…');
       clearTimeout(draftTimer);
       draftTimer=setTimeout(keepDraft,250);
@@ -118,14 +120,14 @@ export function workshop(dialog,card,name,draftKey,onSave){
     form.onsubmit=async e=>{
       e.preventDefault();
       if(step===1&&!decodeLetter(draft.message).text.trim()){
-        const text=tools.querySelector('textarea');
-        if(text.hidden)tools.querySelector('[data-preview]').click();
-        text.setCustomValidity('Write a note before continuing.');text.reportValidity();return;
+        const text=tools.querySelector('.letter-editing');
+        notice.textContent='Write a note before continuing.';
+        text.setAttribute('aria-invalid','true');text.focus();return;
       }
       if(step<2){step++;draw();return;}
       await finish();
     };
-    (step===1?tools.querySelector('textarea'):form.querySelector('h2')).focus({preventScroll:true});
+    (step===1?tools.querySelector('.letter-editing'):form.querySelector('h2')).focus({preventScroll:true});
   }
   dialog.setAttribute('aria-label','Ornament workshop');dialog.showModal();draw();
   return finish;

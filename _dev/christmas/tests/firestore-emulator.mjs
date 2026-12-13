@@ -60,7 +60,12 @@ for(const released of [false,true]){
     await owner.call('customize',{id,...choices,visibility:'Public'});
     const card={id,kind:'Bell',color:'Gold',paper:'Botanical',visibility:'Private',message:'Merry Christmas!'};
     await guest.call('hang',card);
-    assert.equal((await owner.call('gallery'))[0].count,1);
+    const [ownerCard,guestCard,readerCard]=await Promise.all([owner,guest,reader].map(async actor=>(await actor.call('gallery')).find(tree=>tree.id===id)));
+    assert.equal(ownerCard.count,1);
+    assert.equal(ownerCard.own,true);
+    assert.equal(ownerCard.decorated,false);
+    assert.equal(guestCard.decorated,true);
+    assert.equal(readerCard.decorated,false);
     assert.equal((await guest.call('view',{id})).mine.message,card.message);
     const owned=await owner.call('view',{id});
     assert.equal(owned.cards[0].name,'Alex Smith');
@@ -124,6 +129,7 @@ for(const released of [false,true]){
     assert.equal((await direct(owner,treePath+'/ornaments/exception')).exists(),false);
     assert.equal((await direct(seek,treePath+'/letters/exception')).exists(),false);
     assert.equal((await seek.call('view',{id})).mine,null);
+    assert.equal((await seek.call('gallery')).find(tree=>tree.id===id).decorated,false);
     await seek.call('remove',{id});
     console.log('Passed Firestore school-account flow '+(released?'after':'before')+' the reveal.');
   }finally{await env.cleanup();}

@@ -36,12 +36,21 @@ export function encodeLetter(text,marks){
 export function applyMark(marks,kind,start,end,value){
   const result=[];
   for(const mark of marks){
+    if(value&&mark.kind===kind&&mark.value===value&&mark.end>=start&&mark.start<=end){
+      start=Math.min(start,mark.start);end=Math.max(end,mark.end);continue;
+    }
     if(mark.kind!==kind||mark.end<=start||mark.start>=end){result.push(mark);continue;}
     if(mark.start<start)result.push({...mark,end:start});
     if(mark.end>end)result.push({...mark,start:end});
   }
   if(value)result.push({kind,start,end,value});
   return result;
+}
+
+export function letterStyle(marks,start,end=start){
+  return Object.fromEntries(marks.filter(mark=>start===end
+    ? mark.start<start&&mark.end>=end&&(mark.kind!=='link'||mark.end>end)
+    : mark.start<=start&&mark.end>=end).map(mark=>[mark.kind,mark.value]));
 }
 
 export function moveMarks(marks,start,end,length){

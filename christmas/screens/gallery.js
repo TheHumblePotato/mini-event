@@ -7,6 +7,7 @@ export async function showGallery(content, loadTrees, treeUrl) {
       <label>Find a friend<input type="search" placeholder="Tree owner’s name"></label>
       <label>Sort trees<select>
         <option value="name">Owner A–Z</option>
+        <option value="undecorated">Still to decorate</option>
         <option value="fewest">Fewest ornaments</option>
         <option value="most">Most ornaments</option>
       </select></label>
@@ -35,6 +36,11 @@ export async function showGallery(content, loadTrees, treeUrl) {
     link.innerHTML = '<div class="thumbnail" inert aria-hidden="true">' + scene({...tree, weather:'Clear'}, true) + '</div><h2></h2><p></p>';
     link.querySelector('h2').textContent = tree.name + '’s tree';
     link.querySelector('p').textContent = tree.count + (tree.count === 1 ? ' ornament' : ' ornaments');
+    if(tree.decorated){
+      const badge=document.createElement('span');badge.className='tree-decorated';
+      badge.innerHTML='<span aria-hidden="true">✓</span> Decorated';
+      link.append(badge);
+    }
     if(tree.suggested){
       link.classList.add('suggested-tree');
       const invitation=document.createElement('span');invitation.className='tree-invitation';
@@ -51,15 +57,19 @@ export async function showGallery(content, loadTrees, treeUrl) {
     const sorted = document.createDocumentFragment();
     for (const {link} of cards) sorted.append(link);
     grid.replaceChildren(sorted);
+    filter();
   }
   function filter() {
     const query = search.value.trim().toLowerCase();
+    const undecorated = order.value === 'undecorated';
     let matches = 0;
     for (const {tree, link} of cards) {
-      link.hidden = !tree.name.toLowerCase().includes(query);
+      link.hidden = !tree.name.toLowerCase().includes(query) || (undecorated && (tree.decorated || tree.own));
       if (!link.hidden) matches++;
     }
-    empty.textContent = matches ? '' : 'No public trees match that name.';
+    empty.textContent = matches ? '' : undecorated
+      ? (query ? 'No trees still to decorate match that name.' : 'No trees left to decorate.')
+      : 'No public trees match that name.';
   }
   order.onchange = sort;
   search.oninput = filter;
