@@ -66,7 +66,9 @@ for(const released of [false,true]){
     assert.equal(ownerCard.decorated,false);
     assert.equal(guestCard.decorated,true);
     assert.equal(readerCard.decorated,false);
-    assert.equal((await guest.call('view',{id})).mine.message,card.message);
+    const sent=await guest.call('view',{id});
+    assert.equal(sent.mine.message,card.message);
+    assert.equal(sent.cards[0].message,released?card.message:null);
     const owned=await owner.call('view',{id});
     assert.equal(owned.cards[0].name,'Alex Smith');
     assert.equal(owned.cards[0].message,released?card.message:null);

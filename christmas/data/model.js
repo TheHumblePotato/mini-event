@@ -34,7 +34,7 @@ export function view(tree, entries, uid, now = Date.now()) {
   const {owner:unused,...scene} = tree;
   return {...scene,owner,released,mine:entries.find(([author]) => author === uid)?.[1] || null,
     cards:entries.map(([author,card]) => ({key:author,branch:card.branch??'Anywhere',kind:card.kind,color:card.color,paper:card.paper??'Parchment',name:card.name,
-      message: released && (owner || card.visibility === 'Public') ? card.message : null}))};
+      message: released && (owner || author === uid || card.visibility === 'Public') ? card.message : null}))};
 }
 
 

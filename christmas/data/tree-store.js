@@ -101,7 +101,7 @@ export function createTreeStore(db,sdk){
     const [mine,cards]=await Promise.all([ownCard(),Promise.all(docs.map(async item=>{
       const card=item.data();
       let message=null;
-      if(released&&(owner||card.visibility==='Public')){
+      if(released&&(owner||item.id===uid||card.visibility==='Public')){
         try{message=await note(item.id);}
         catch(error){if(error.code!=='permission-denied')throw error;} // Visibility may change after loading the branches.
       }

@@ -33,6 +33,8 @@ test('Christmas reveal respects visibility and the exact Pacific boundary',()=>{
   const messages=(uid,time)=>view(tree,entries,uid,time).cards.map(c=>c.message);
   assert.deepEqual(messages('owner',midnight-1),[null,null]);
   assert.deepEqual(messages('owner',midnight),['Secret','Hello']);
+  assert.deepEqual(messages('sender',midnight-1),[null,null]);
+  assert.deepEqual(messages('sender',midnight),['Secret','Hello']);
   assert.deepEqual(messages('visitor',midnight),[null,'Hello']);
 });
 
@@ -135,7 +137,7 @@ test('larch and stone pine keep all twelve hanging points on their illustrated b
     assert.deepEqual(placements.map(([,x,y])=>[Number(x)-200,Number(y)-12]),branches);
   }
 });
-test('Christmas preview reveals recipient notes while preserving private messages for other visitors',()=>{
+test('Christmas preview reveals private notes to their recipient and sender',()=>{
   const local=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   const session=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
   const clock=Date.now,storage=new Map(),flags=new Map();
@@ -150,6 +152,7 @@ test('Christmas preview reveals recipient notes while preserving private message
     flags.set('winter-preview-christmas','1');
     assert.equal(demoCall(owner,'view',{id}).cards[0].message,'Recipient only');
     assert.equal(demoCall(visitor,'view',{id}).cards[0].message,null);
+    assert.equal(demoCall(sender,'view',{id}).cards[0].message,'Recipient only');
     assert.equal(demoCall(sender,'view',{id}).mine.message,'Recipient only');
     flags.delete('winter-preview-christmas');
     assert.equal(demoCall(owner,'view',{id}).cards[0].message,null);

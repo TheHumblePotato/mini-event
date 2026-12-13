@@ -102,6 +102,12 @@ async function renderPage(request,page){
   currentPage=tree.page;
   content.innerHTML='<article class="grove"><header class="grove-head"><div><h2 id="treeName"></h2></div><button id="copy">Copy tree link</button></header><div class="art landscape" id="scene"></div><footer><span id="reveal"></span></footer></article><div class="branch-head"><h2>On the branches</h2><div id="actions"></div></div><nav id="tree-pages" aria-label="Tree pages" hidden></nav><dialog id="letter"><button type="button" class="close" aria-label="Close">×</button><div id="sheet"></div></dialog>';
   $('treeName').textContent=tree.name+'’s tree';
+  if(tree.mine){
+    const mark=document.createElement('span');
+    mark.className='tree-name-decorated';mark.textContent='✓';
+    mark.title='You decorated this tree';mark.setAttribute('role','img');mark.setAttribute('aria-label',mark.title);
+    $('treeName').append(mark);
+  }
   const days=Math.max(0,Math.ceil((Date.parse('2026-12-25T08:00:00Z')-Date.now())/86400000));
   $('reveal').textContent=tree.released?'Christmas notes are open':days+' days until Christmas';
   $('scene').innerHTML=scene(tree,true);
@@ -145,9 +151,7 @@ async function renderPage(request,page){
   function read(index){
     dismiss=close;
     const card=tree.cards[index];
-    const message=card.message??(tree.released?'A private Christmas note.':'Sealed until December 25. Come back on Christmas morning to open this note.');
-    const readable=card.message!=null;
-    showEnvelope(sheet,{...card,message:readable?message:null,sealed:!tree.released},'winter-opened/'+accountKey+'/'+id+'/'+(card.key??card.name));
+    showEnvelope(sheet,{...card,sealed:!tree.released},'winter-opened/'+accountKey+'/'+id+'/'+(card.key??card.name));
     dialog.setAttribute('aria-label',card.kind+' from '+card.name);
     dialog.showModal();
   }
